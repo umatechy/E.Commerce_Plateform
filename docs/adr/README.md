@@ -76,6 +76,7 @@ decision.
 | [ADR-003](./ADR-003-database-schema-and-id-conventions.md) | Physical Database Schema and ID Conventions | PROPOSED | Fills the intentionally-undefined physical schema layer beneath the conceptual data models in Bible §11 and Module 03/04 |
 | [ADR-004](./ADR-004-event-outbox-pattern.md) | Event / Outbox Pattern | PROPOSED | Concrete Laravel-compatible mechanism for the event/idempotency/webhook principles required across Modules 09, 12, 21, 27, 31, 32 |
 | [ADR-005](./ADR-005-api-versioning.md) | API Versioning Convention | PROPOSED | Concrete versioning format for the "API versions MUST be explicit and governed" rule in Module 31 §2.14 and related mentions in Modules 27, 30 |
+| [ADR-006](./ADR-006-standalone-edition.md) | Standalone Edition: a store exported and run on its own server | ACCEPTED (owner, 2026-12-06) | How Module 04 §51 and Module 20 §50–51 are built: `PLATFORM_MODE=single`, store bundle, licence, updates by the team |
 
 ## Relationship to Milestone 0
 

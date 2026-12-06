@@ -98,5 +98,7 @@ installer, a signed licence file, an update channel, a support account the
 customer controls, and the handover: the platform copy is closed and removed
 after a retention period.
 
-Still to decide: the yearly fee for B1 updates and support, and how long the
-platform keeps a moved store's data (30 days proposed).
+**Designed in [ADR-006](../adr/ADR-006-standalone-edition.md)** (owner decisions
+2026-12-06), built in phases X1–X7. The fee question is answered there: one-time
+fee, bug and security fixes free, new features and changes paid. Still to decide:
+how long the platform keeps a moved store's data (30 days proposed).
