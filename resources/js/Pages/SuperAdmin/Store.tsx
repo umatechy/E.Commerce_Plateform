@@ -13,6 +13,7 @@ import { adminFetch } from '@/lib/adminApi';
 import { formatDate } from '@/lib/datetime';
 import { STAGE_LABEL, STAGE_TONE } from '@/lib/stores';
 import StoreLifecycleCard from '@/Components/SuperAdmin/StoreLifecycleCard';
+import StoreBundleCard from '@/Components/SuperAdmin/StoreBundleCard';
 import { useAccess } from '@/lib/access';
 
 /** Phase B44: a new owner invitation (the old link stops working). */
@@ -231,6 +232,9 @@ export default function Store({ storeId }: { storeId: string }) {
 
         {/* Phase B51: suspend, close, archive, legal hold, permanent deletion. */}
         <StoreLifecycleCard storeId={storeId} onChanged={detail.reload} />
+
+        {/* ADR-006 (Phase X2): the store's bundle for its own server. */}
+        {live && <StoreBundleCard storeId={storeId} />}
 
         <QueryState state={detail} lines={2}>
           {({ data }) => (

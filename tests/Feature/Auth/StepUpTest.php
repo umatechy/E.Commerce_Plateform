@@ -116,6 +116,8 @@ final class StepUpTest extends TestCase
             'DELETE api/v1/super-admin/starter-templates/{key}',
             // Phase S1: removing a store request (its contact details).
             'DELETE api/v1/super-admin/store-requests/{storeRequest}',
+            // Phase X2 (ADR-006): a store bundle holds the whole store; making and removing one.
+            'DELETE api/v1/super-admin/stores/{store}/bundles/{export}',
             'GET api/v1/super-admin/stores/{store}/impersonate',
             'PATCH api/v1/super-admin/billing/prices/{price}',
             // Phase B57: paying affiliates — seeing where to send money, recording it, changing balances and accounts.
@@ -167,6 +169,7 @@ final class StepUpTest extends TestCase
             'POST api/v1/super-admin/settings/revisions/{revisionId}/rollback',
             // Phase B44: creating a store for a customer, and inviting its owner.
             'POST api/v1/super-admin/stores',
+            'POST api/v1/super-admin/stores/{store}/bundles',
             // Phase B51: a store's life — suspend, close, archive, restore, permanent deletion.
             'POST api/v1/super-admin/stores/{store}/lifecycle/archive',
             'POST api/v1/super-admin/stores/{store}/lifecycle/close',

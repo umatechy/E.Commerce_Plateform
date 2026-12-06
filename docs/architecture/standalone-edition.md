@@ -8,8 +8,8 @@ phase built, for the team that runs installations.
 |---|---|
 | X0 ADR | Done (2026-12-06) |
 | X1 Single-store mode | Done (2026-12-06) |
-| X2 Store bundle | Next |
-| X3 Release ZIP and installer | — |
+| X2 Store bundle | Done (2026-12-06) |
+| X3 Release ZIP and installer | Next |
 | X4 Licence and add-ons | — |
 | X5 Deploy, update, roll back from VS Code; health report | — |
 | X6 Installations register | — |
@@ -90,3 +90,81 @@ API works; the admin host opens on sign-in; schedules; the checklist) and
 - Platform staff cannot sign in to a standalone admin's platform pages (they do
   not exist); the support account the customer switches on (decision D3) comes
   with X5.
+
+## X2 — store bundle
+
+A store bundle is one encrypted file that carries a store from the platform to
+its own installation.
+
+### Two kinds
+
+| Kind | What goes in | When |
+|---|---|---|
+| New store (`new`) | Catalogue, pictures, theme and pages, settings, payment, delivery and tax setup, roles and team. No customers, orders, carts, reviews or history; counters (coupon uses, ratings, reserved stock) start at zero. | A store the team prepared, opening for the first time on its own server. |
+| Move a running store (`move`) | Everything the store has, with customers, orders, returns, support tickets, audit log and files. | A store already selling on the platform. It must be **closed on the platform first** (Module 20 §51), so nothing is ordered while it moves. |
+
+`App\Domain\Tenancy\Support\StoreBundleMap` lists every store table as
+configuration, operational (move only) or excluded; a test fails when a table
+is added and not placed. Platform-only rows (Umar Techy invoices and their
+payments, platform support desk tickets) never leave.
+
+### Ready to leave the platform
+
+`StoreBundleReadiness` checks what the store needs to open on its own: business
+details, products, categories, branding, payment methods, policies, a
+subscription (package), and a custom domain. Delivery, a warehouse and SEO are
+advised, not required. A bundle is refused while a required step is open.
+
+### The file
+
+- A zip — `manifest.json` (format, release, store, mode, migrations, tables
+  with row counts and SHA-256, files) + `data/<table>.jsonl` +
+  `files/<disk>/<path>` — encrypted with libsodium secretstream
+  (XChaCha20-Poly1305). A changed byte or a wrong key is refused.
+- The key (43 characters) is shown **once**, when the bundle is made, and is
+  stored nowhere. Keep it apart from the file.
+- Encrypted columns (provider credentials, MFA secrets) are decrypted for the
+  bundle and encrypted again with the new installation's `APP_KEY` on import.
+- Permissions, themes and packages are carried by their natural key, not their
+  platform ID. The store keeps its platform ID (Module 20 §50).
+- Platform staff in the store's team become an "Umar Techy team" placeholder
+  with no password; the store's own members keep their password, and two-step
+  sign-in is set up again on the new server.
+
+### Making one
+
+Super Admin → a store → **Its own server** (role with the `stores`
+capability, password step-up). The card shows readiness, the two kinds, and the
+bundles made (kept `StoreBundleExport::KEEP_DAYS` = 7 days, then removed by
+`stores:prune-bundles`; the record stays). Making, downloading and removing are
+audited (`super_admin.store.bundle_*`).
+
+From the command line:
+
+```
+php artisan stores:export <store> --mode=new|move [--out=DIR] [--check]
+php artisan stores:import <file> [--key=...]     # on the store's own installation
+```
+
+### Importing
+
+`stores:import` runs on an installation with `PLATFORM_MODE=single`,
+`PLATFORM_STORE_ID` = the bundle's store, all migrations run and no store yet.
+It checks the manifest, every checksum and the migrations, loads the rows in
+one go, restores files, and opens the store (Active if it had opened before,
+otherwise Setup), with its domain Active.
+
+### Tests
+
+`tests/Feature/Tenancy/StoreBundleTest.php`: every table placed; a store not
+ready is refused; a running store moved with a new `APP_KEY` arrives whole
+(orders, customers, credentials readable, members can sign in); a new store
+carries no customers or orders and its counters are zero; a wrong key or a
+changed byte is refused; a bundle for another store is refused; the Super Admin
+API (roles, step-up, key once, download, remove); pruning; the commands.
+
+### Open
+
+- How long the platform keeps a moved store's data after the move (30 days
+  proposed, owner to confirm). Until then the closed store follows the normal
+  closure timeline.

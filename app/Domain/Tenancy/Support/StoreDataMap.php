@@ -37,6 +37,7 @@ final class StoreDataMap
         'reseller_commissions', // Phase B58: financial records of the reseller program
         'reseller_stores',      // Phase B58: which reseller brought the store, and on what terms
         'security_events', // Phase B52: security monitoring; removed by its own retention (security:prune)
+        'store_bundle_exports', // ADR-006: who exported the store, and when
         'store_deletions',
         'store_lifecycle_events',
         'subscriptions',

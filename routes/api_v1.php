@@ -805,6 +805,13 @@ Route::middleware(['auth:sanctum', 'session.track', 'staff.principal', 'required
             Route::post('/stores/{store}/subscription/suspend', [SuperAdminSubscriptionController::class, 'suspend']);
             Route::post('/stores/{store}/subscription/reactivate', [SuperAdminSubscriptionController::class, 'reactivate']);
 
+            // ADR-006 (Phase X2): the store's bundle for its own server — the key is in the answer to the POST only.
+            $bundles = \App\Domain\SuperAdmin\Http\Controllers\SuperAdminStoreBundleController::class;
+            Route::get('/stores/{store}/bundles', [$bundles, 'show']);
+            Route::post('/stores/{store}/bundles', [$bundles, 'store'])->middleware(['step_up', 'throttle:5,10,store-bundle']);
+            Route::get('/stores/{store}/bundles/{export}/download', [$bundles, 'download'])->where('export', '[0-9A-Za-z]{26}')->middleware('throttle:10,10,store-bundle-download');
+            Route::delete('/stores/{store}/bundles/{export}', [$bundles, 'destroy'])->where('export', '[0-9A-Za-z]{26}')->middleware('step_up');
+
             // Module 19 §31 "Super Admin Domain Management" (Phase B14).
             Route::get('/stores/{store}/domains', [SuperAdminDomainController::class, 'index']);
             Route::post('/stores/{store}/domains/{domain}/suspend', [SuperAdminDomainController::class, 'suspend']);

@@ -66,6 +66,8 @@ Schedule::command('payments:reconcile')->everyMinute()->withoutOverlapping();
 Schedule::command('shipping:track')->everyFiveMinutes()->withoutOverlapping();
 // Phase B51: reminders before archiving, archiving after the retention period, approved store deletions.
 Schedule::command('stores:lifecycle')->hourly()->withoutOverlapping()->when($platformOnly);
+// ADR-006 (Phase X2): store bundles are kept a few days, then their files are removed.
+Schedule::command('stores:prune-bundles')->dailyAt('03:40')->timezone('UTC')->withoutOverlapping()->when($platformOnly);
 // Phase B52: old security events, ended sessions and spent reset links.
 Schedule::command('security:prune')->dailyAt('02:15')->timezone('UTC')->withoutOverlapping();
 Schedule::command('payments:reconcile --deep')->cron('15 */6 * * *')->withoutOverlapping();
