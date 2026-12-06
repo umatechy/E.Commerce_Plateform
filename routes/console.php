@@ -1,6 +1,12 @@
 <?php
 
+use App\Domain\Tenancy\Support\Edition;
 use Illuminate\Support\Facades\Schedule;
+
+// ADR-006 §3.3: schedules that serve the platform itself do not run in the
+// Standalone Edition (no Umar Techy billing, lifecycle, partners, platform
+// overview or domain checks against Umar Techy's server address).
+$platformOnly = fn (): bool => Edition::isPlatform();
 
 // ADR-004 outbox dispatcher — runs continuously at the interval defined
 // in config/outbox.php. everyFiveSeconds() is illustrative; Laravel's
@@ -34,7 +40,7 @@ Schedule::command('backups:rehearse')->weeklyOn((int) config('backup.schedule.re
 Schedule::command('backups:expire')->daily()->withoutOverlapping();
 // Module 24 (Phase B21): hourly store-health history for the Super Admin
 // overview; also prunes snapshots past their retention.
-Schedule::command('store-health:snapshot')->hourly()->withoutOverlapping();
+Schedule::command('store-health:snapshot')->hourly()->withoutOverlapping()->when($platformOnly);
 
 // Module 32 (Phase B22): audit retention; chains stay verifiable.
 Schedule::command('audit:prune')->dailyAt('03:10')->withoutOverlapping();
@@ -45,7 +51,7 @@ Schedule::command('model:prune', ['--model' => [\App\Domain\Monitoring\Models\Cl
 // Module 29 (Phase B23): renewal invoices, period roll-over and dunning.
 // Hourly so a payment recorded late still renews within the hour; each
 // run is idempotent.
-Schedule::command('billing:run')->hourly()->withoutOverlapping();
+Schedule::command('billing:run')->hourly()->withoutOverlapping()->when($platformOnly);
 
 // Module 34 (Phase B26): flag support tickets that missed their service
 // level; close resolved tickets once the reopen window has passed.
@@ -59,7 +65,7 @@ Schedule::command('payments:reconcile')->everyMinute()->withoutOverlapping();
 // schedule with back-off; a courier notification reads it at once).
 Schedule::command('shipping:track')->everyFiveMinutes()->withoutOverlapping();
 // Phase B51: reminders before archiving, archiving after the retention period, approved store deletions.
-Schedule::command('stores:lifecycle')->hourly()->withoutOverlapping();
+Schedule::command('stores:lifecycle')->hourly()->withoutOverlapping()->when($platformOnly);
 // Phase B52: old security events, ended sessions and spent reset links.
 Schedule::command('security:prune')->dailyAt('02:15')->timezone('UTC')->withoutOverlapping();
 Schedule::command('payments:reconcile --deep')->cron('15 */6 * * *')->withoutOverlapping();
@@ -72,12 +78,12 @@ Schedule::command('help:maintain')->dailyAt('02:45')->timezone('UTC')->withoutOv
 // Phase B57 (Module 28 §22–24): affiliate commissions follow their orders (delivery, refunds, cancellations).
 Schedule::command('affiliates:follow-up')->hourly()->withoutOverlapping();
 // Phase B58 (Module 28 §25): reseller commissions from paid Umar Techy invoices; credit notes taken back; holds ended.
-Schedule::command('resellers:follow-up')->hourly()->withoutOverlapping();
+Schedule::command('resellers:follow-up')->hourly()->withoutOverlapping()->when($platformOnly);
 // Phase P2: loyalty points follow orders (pending, earned, refunds); birthdays; expiry. Idempotent.
 Schedule::command('loyalty:follow-up')->everyFifteenMinutes()->withoutOverlapping();
 // Phase P4b: automatic marketing messages that are due (welcome, post-purchase, win-back, birthday). Idempotent.
 Schedule::command('marketing:automations')->hourly()->withoutOverlapping();
 // Phase S2: customers' domains — ownership, address, certificate; live when ready.
-Schedule::command('domains:check-connections')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('domains:check-connections')->everyFiveMinutes()->withoutOverlapping()->when($platformOnly);
 // Shared hosting: no worker can run forever, so the scheduler empties the queue (config/hosting.php).
 Schedule::command('queue:work --queue=outbox,default --stop-when-empty --tries=3 --max-time=50 --memory=256')->everyMinute()->withoutOverlapping(5)->runInBackground()->when(fn () => config('hosting.queue_from_scheduler'));

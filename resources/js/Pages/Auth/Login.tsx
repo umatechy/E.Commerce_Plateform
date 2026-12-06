@@ -4,6 +4,7 @@ import AuthShell, { FieldError, FormAlert, Spinner, authButton, authInput, authL
 import PasswordField from '@/Components/Auth/PasswordField';
 import CodeField from '@/Components/Auth/CodeField';
 import Icon from '@/Components/ui/Icon';
+import { useAuth } from '@/lib/access';
 
 /**
  * ADR-002 Surface A: submits to the Sanctum SPA session-login endpoint.
@@ -32,6 +33,8 @@ const ENDED: Record<string, string> = {
 };
 
 export default function Login({ intended }: { intended?: string | null }) {
+  // ADR-006: a store's own installation has no sign-up.
+  const singleStore = useAuth()?.edition === 'single';
   const ended = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('ended');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -133,7 +136,7 @@ export default function Login({ intended }: { intended?: string | null }) {
     <AuthShell
       title="Welcome back"
       subtitle="Sign in to manage your store."
-      footer={<>New here? <a href="/register" className={authLink}>Create your store</a></>}
+      footer={singleStore ? undefined : <>New here? <a href="/register" className={authLink}>Create your store</a></>}
     >
       <form onSubmit={submitPassword} className="space-y-5" noValidate>
         {ended && <FormAlert tone="info">{ENDED[ended] ?? ENDED.revoked}</FormAlert>}

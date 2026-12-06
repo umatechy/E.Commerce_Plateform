@@ -325,7 +325,7 @@ function SetupSection({ onChanged }: { onChanged?: () => void }) {
               {t('Get my first invoice')}
             </Button>
           ) : (
-            SETUP_LINK[check.key] && (
+            SETUP_LINK[check.key] && !(access.singleStore && SETUP_LINK[check.key] === '/billing') && (
               <Link href={SETUP_LINK[check.key]} className={`group/open inline-flex items-center gap-1 rounded-lg bg-brand-50 px-3 py-1.5 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-100 motion-reduce:transition-none ${FOCUS_RING}`}>
                 {t('Open')}<Icon name="arrowRight" size={14} className="transition-transform group-hover/open:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/open:-translate-x-0.5 motion-reduce:transform-none" />
               </Link>
@@ -517,13 +517,13 @@ export default function Dashboard() {
     return (
       <AuthenticatedLayout>
         <PageHeader title="Dashboard" description={auth.user ? t('Signed in as {name}.', { name: auth.user.name }) : undefined} />
-        {access.isPlatformStaff ? (
+        {access.isPlatformStaff && !access.singleStore ? (
           <EmptyPanel
             title="Platform administration"
             description="Your account manages the platform, not a store. Use the platform section of the menu."
             action={<ButtonLink href="/super-admin" variant="primary">{t('Open platform overview')}</ButtonLink>}
           />
-        ) : access.isReseller ? (
+        ) : access.isReseller && !access.singleStore ? (
           <EmptyPanel
             title="Your partner portal"
             description="Your account sells Umar Techy as a partner. Your clients’ stores, commissions and payouts are in the partner portal."

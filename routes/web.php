@@ -104,6 +104,11 @@ Route::get('/', function (Request $request) {
         return Inertia::render('Dashboard');
     }
 
+    // ADR-006: a standalone store's admin host has no platform home page; it opens on sign-in.
+    if (\App\Domain\Tenancy\Support\Edition::isSingleStore()) {
+        return redirect('/login');
+    }
+
     // UI-1: the public home page — the packages as Umar Techy priced them, and whether sign-up is open.
     return Inertia::render('Welcome', [
         'plans' => \App\Domain\Packages\Support\PublicPlans::all(),

@@ -13,6 +13,7 @@ import { adminErrorMessage, adminFetch } from '@/lib/adminApi';
 import { downloadFile } from '@/lib/download';
 import { formatDate, formatDateTime } from '@/lib/datetime';
 import { ACTION_LABEL, ACTOR_LABEL, CLOSURE_REASONS, DATASETS, daysUntil, type ClosureInfo } from '@/lib/storeLifecycle';
+import { useAuth } from '@/lib/access';
 
 /**
  * Phase B51 (gap G14; Module 03 §35, §40; SRS STORE-009; owner decision 5)
@@ -80,16 +81,24 @@ function Body({ info, onChanged }: { info: ClosureInfo; onChanged: () => void })
 
 function WhatHappens({ info }: { info: ClosureInfo }) {
   const until = new Date(Date.now() + info.retention_days * 86_400_000).toISOString();
-  const points: [string, string][] = [
-    ['Your shop closes at once.', 'Customers see that the shop has closed and can no longer order.'],
-    ['Billing stops.', 'No new invoices are issued. Invoices already issued stay due.'],
-    ['Your admin becomes read-only.', 'You can still see everything and download it, but not change it. Messages to customers and marketing stop.'],
-    [`You can change your mind for ${info.retention_days} days.`, `Until about ${formatDate(until)} your data is kept and you can reopen the store exactly as it was.`],
-    ['After that the store is archived.', 'You can no longer reopen it. Umar Techy may then delete its data for good; billing records are kept as the law requires.'],
-  ];
+  // ADR-006: a store's own installation is not billed by Umar Techy and is never archived on its own.
+  const singleStore = useAuth()?.edition === 'single';
+  const points: [string, string][] = singleStore
+    ? [
+        ['Your shop closes at once.', 'Customers see that the shop has closed and can no longer order.'],
+        ['Your admin becomes read-only.', 'You can still see everything and download it, but not change it. Messages to customers and marketing stop.'],
+        ['Your data stays on your server.', 'You can reopen the store exactly as it was, whenever you choose. Removing the installation is done by the Umar Techy team, on your request.'],
+      ]
+    : [
+        ['Your shop closes at once.', 'Customers see that the shop has closed and can no longer order.'],
+        ['Billing stops.', 'No new invoices are issued. Invoices already issued stay due.'],
+        ['Your admin becomes read-only.', 'You can still see everything and download it, but not change it. Messages to customers and marketing stop.'],
+        [`You can change your mind for ${info.retention_days} days.`, `Until about ${formatDate(until)} your data is kept and you can reopen the store exactly as it was.`],
+        ['After that the store is archived.', 'You can no longer reopen it. Umar Techy may then delete its data for good; billing records are kept as the law requires.'],
+      ];
 
   return (
-    <Card title="What closing means" description="Read this first: some of it cannot be undone after the time to reopen has passed.">
+    <Card title="What closing means" description={singleStore ? 'Read this first: what changes for your customers and your team.' : 'Read this first: some of it cannot be undone after the time to reopen has passed.'}>
       <ol className="space-y-3">
         {points.map(([title, text], i) => (
           <li key={title} className="flex gap-3">
@@ -105,12 +114,13 @@ function WhatHappens({ info }: { info: ClosureInfo }) {
 }
 
 function OpenItems({ info }: { info: ClosureInfo }) {
+  const singleStore = useAuth()?.edition === 'single';
   const items = info.open_items ?? [];
 
   return (
     <Card title="Still open" description="Closing does not stop you, but your customers may be waiting on these.">
       {items.length === 0 ? (
-        <p className="text-sm text-emerald-800">Nothing is left open: no unfinished orders, returns, store credit or unpaid invoices.</p>
+        <p className="text-sm text-emerald-800">{singleStore ? 'Nothing is left open: no unfinished orders, returns or store credit.' : 'Nothing is left open: no unfinished orders, returns, store credit or unpaid invoices.'}</p>
       ) : (
         <ul className="space-y-2">
           {items.map((item) => (
@@ -126,6 +136,7 @@ function OpenItems({ info }: { info: ClosureInfo }) {
 }
 
 function Downloads({ info }: { info: ClosureInfo }) {
+  const singleStore = useAuth()?.edition === 'single';
   const [busy, setBusy] = useState<string | null>(null);
 
   function download(dataset: string) {
@@ -150,7 +161,7 @@ function Downloads({ info }: { info: ClosureInfo }) {
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs text-slate-500">Your invoices from Umar Techy stay under <Link href="/billing" className="underline">Billing</Link>.</p>
+      {!singleStore && <p className="mt-3 text-xs text-slate-500">Your invoices from Umar Techy stay under <Link href="/billing" className="underline">Billing</Link>.</p>}
     </Card>
   );
 }
@@ -225,6 +236,7 @@ function ClosedHero({ info, onChanged }: { info: ClosureInfo; onChanged: () => v
 }
 
 function ReopenDialog({ info, onClose, onDone }: { info: ClosureInfo; onClose: () => void; onDone: () => void }) {
+  const singleStore = useAuth()?.edition === 'single';
   const form = useForm({ name: '' });
   const matches = form.values.name.trim().toLowerCase() === info.store_name.trim().toLowerCase();
 
@@ -239,7 +251,7 @@ function ReopenDialog({ info, onClose, onDone }: { info: ClosureInfo; onClose: (
         <FormError message={form.formError} />
         <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
           <li>Your shop opens to customers again, exactly as it was.</li>
-          <li>Billing restarts from today: your next invoice follows under Billing.</li>
+          {!singleStore && <li>Billing restarts from today: your next invoice follows under Billing.</li>}
         </ul>
         <TextField label={`Type the store name: ${info.store_name}`} value={form.values.name} onChange={(v) => form.set('name', v)} error={form.errors.store_name} autoComplete="off" required data-autofocus />
         <div className="flex justify-end gap-2">

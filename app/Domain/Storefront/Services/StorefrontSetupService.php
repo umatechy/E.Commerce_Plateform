@@ -95,6 +95,11 @@ final class StorefrontSetupService
     /** Phase B44: Umar Techy's rule that a store goes live only after its first payment. */
     public function launchRequiresPayment(): bool
     {
+        // ADR-006: a standalone store is paid for before it is exported; Umar Techy does not invoice it.
+        if (\App\Domain\Tenancy\Support\Edition::isSingleStore()) {
+            return false;
+        }
+
         return (bool) app(\App\Domain\Settings\Services\ConfigService::class)->get('platform.launch_requires_payment');
     }
 

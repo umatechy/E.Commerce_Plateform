@@ -95,6 +95,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\App\Http\Middleware\AddSecurityHeaders::class);
         // Phase B53 (SRS API-010): one error shape for every /api answer.
         $middleware->append(\App\Http\Middleware\NormalizeApiErrors::class);
+        // ADR-006 (Phase X1): the Standalone Edition has no platform surfaces; they answer 404.
+        $middleware->append(\App\Http\Middleware\EnforceEdition::class);
 
         // SRS API-011 (Phase B29): one request ID per request, first in line
         // so every later log line and audit entry carries it.

@@ -21,6 +21,8 @@ export type NavItem = {
   feature?: string;
   /** Phase B51: only the store's Owner (closing the store is not a permission others can be given). */
   ownerOnly?: boolean;
+  /** ADR-006: the page exists only in the SaaS (Umar Techy billing, the marketplace), not in a store's own installation. */
+  platformEdition?: boolean;
 };
 
 /**
@@ -131,9 +133,9 @@ export const storeNav: NavGroup[] = [
       { href: '/settings/tax', label: 'Tax', description: 'Tax classes, rates and how tax is charged.', permissions: ['tax.manage', 'settings.view'] },
       { href: '/team', label: 'Team', description: 'Invite staff, assign roles, suspend or remove members.', permissions: ['users.view'] },
       { href: '/team/roles', label: 'Roles', description: 'What each role may do.', permissions: ['roles.view'] },
-      { href: '/billing', label: 'Package & billing', description: 'Your package, subscription and invoices.', permissions: ['billing.view'] },
+      { href: '/billing', label: 'Package & billing', description: 'Your package, subscription and invoices.', permissions: ['billing.view'], platformEdition: true },
       { href: '/backups', label: 'Backups', description: 'Backups of your store data.', permissions: ['backups.view'] },
-      { href: '/apps', label: 'Apps', description: 'Connect your store to other services from the marketplace.', permissions: ['developer_platform.view'] },
+      { href: '/apps', label: 'Apps', description: 'Connect your store to other services from the marketplace.', permissions: ['developer_platform.view'], platformEdition: true },
       { href: '/settings/developer', label: 'Developer', description: 'API keys and webhooks.', permissions: ['developer_platform.view'] },
       { href: '/settings/audit-log', label: 'Audit log', description: 'Who did what in your store.', permissions: ['audit.view'] },
       { href: '/settings/close-store', label: 'Close store', description: 'Download your data, close or reopen the store.', ownerOnly: true },
@@ -245,17 +247,19 @@ export function navigationFor(access: Access, store: NavGroup[] = storeNav): Res
   if (access.hasStore) {
     for (const group of store) {
       const items = group.items
+        .filter((item) => !(item.platformEdition && access.singleStore))
         .filter((item) => (item.ownerOnly ? access.isOwner : item.permissions === undefined || access.can(item.permissions)))
         .map((item) => resolve(item, access));
       if (items.length > 0) groups.push({ label: group.label, platform: false, icon: group.icon, tone: group.tone, hub: group.hub, items });
     }
   }
-  if (access.isPlatformStaff) {
+  // ADR-006: a store's own installation has no platform pages and no partner portal.
+  if (access.isPlatformStaff && !access.singleStore) {
     for (const group of platformNav) {
       groups.push({ label: group.label, platform: true, icon: group.icon, tone: group.tone, items: group.items.map((item) => resolve(item, access)) });
     }
   }
-  groups.push({ label: 'Account', platform: false, icon: 'user', tone: 'slate', items: [...(access.isReseller ? [resolve(partnerNav, access, true)] : []), resolve(accountNav, access, true)] });
+  groups.push({ label: 'Account', platform: false, icon: 'user', tone: 'slate', items: [...(access.isReseller && !access.singleStore ? [resolve(partnerNav, access, true)] : []), resolve(accountNav, access, true)] });
 
   return groups;
 }

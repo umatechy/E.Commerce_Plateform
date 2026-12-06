@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/react';
 import Button, { FOCUS_RING } from './Button';
 import Icon, { type IconName } from './Icon';
 import { useAdminT } from '@/lib/adminI18n';
+import { useAuth } from '@/lib/access';
 
 /** Page building blocks of the admin (Phase B31 design system): heading, cards, figures, tabs, and the load states of a page. */
 
@@ -303,6 +304,9 @@ export function AccessNotice({ message, code }: { message?: string; code?: strin
 
 /** A package boundary, said plainly: what is not included, the current package, and where to change it. */
 export function PackageNotice({ title, children, packageName, canSeeBilling }: { title: string; children?: ReactNode; packageName: string | null; canSeeBilling: boolean }) {
+  // ADR-006: a store's own installation has no billing page; the team adds it to the store's licence.
+  const singleStore = useAuth()?.edition === 'single';
+
   return (
     <div role="status" className="rounded-2xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900">
       <p className="font-medium">{title}</p>
@@ -310,7 +314,8 @@ export function PackageNotice({ title, children, packageName, canSeeBilling }: {
         {children}
         {packageName && <> Your store is on the {packageName} package.</>}
       </p>
-      {canSeeBilling && (
+      {singleStore && <p className="mt-2">To add it, ask the Umar Techy team: it comes as an update to your licence, and your data stays as it is.</p>}
+      {canSeeBilling && !singleStore && (
         <p className="mt-2">
           <Link href="/billing" className={`font-medium underline ${FOCUS_RING}`}>
             See your package and billing

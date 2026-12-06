@@ -51,6 +51,20 @@ describe('navigation', () => {
     expect(shown.some((href) => href.startsWith('/super-admin'))).toBe(false);
   });
 
+  it('leaves out Umar Techy billing, the marketplace, the platform and partners in a store’s own installation (ADR-006)', () => {
+    const single = hrefs(auth({ is_owner: true, edition: 'single', is_reseller: true, user: { ...user, is_platform_staff: true } }));
+
+    expect(single).toEqual(expect.arrayContaining(['/orders', '/products', '/settings/general', '/backups', '/team/roles', '/security']));
+    expect(single).not.toContain('/billing');
+    expect(single).not.toContain('/apps');
+    expect(single).not.toContain('/partner');
+    expect(single.some((href) => href.startsWith('/super-admin'))).toBe(false);
+    expect(accessFrom(auth({ edition: 'single' })).singleStore).toBe(true);
+    expect(accessFrom(auth()).singleStore).toBe(false);
+    // The SaaS keeps them.
+    expect(hrefs(auth({ is_owner: true, edition: 'platform' }))).toEqual(expect.arrayContaining(['/billing', '/apps']));
+  });
+
   it('keeps the platform section apart and only for platform staff', () => {
     const groups = navigationFor(accessFrom(auth({ user: { ...user, is_platform_staff: true }, activeStore: null, stores: [] })));
 

@@ -42,6 +42,8 @@ final class HandleInertiaRequests extends Middleware
                 // The timezone admin pages show dates in (Module 33 §50.3):
                 // the store's, or UTC when no store is in context.
                 'timezone' => app(StoreClock::class)->timezoneName(),
+                // ADR-006: "platform" or "single" — the screen leaves out what this edition does not have.
+                'edition' => \App\Domain\Tenancy\Support\Edition::mode(),
                 // True while EnsureRequiredMfa keeps this user out of the Store
                 // Admin: a Store Owner who has not turned on two-step sign-in.
                 // The layout uses it to say so, instead of letting every link

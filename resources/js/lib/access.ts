@@ -29,6 +29,8 @@ export type AuthProps = {
   help_unseen_release?: string | null;
   /** Phase B58: this account runs an Umar Techy partner (reseller) account. */
   is_reseller?: boolean;
+  /** ADR-006: the SaaS ("platform") or a store's own installation ("single"). */
+  edition?: 'platform' | 'single';
 };
 
 export type Access = {
@@ -50,6 +52,8 @@ export type Access = {
   timezone: string;
   /** Phase B58: show the partner portal. */
   isReseller: boolean;
+  /** ADR-006: the Standalone Edition — one store, no Umar Techy billing, platform pages or partners. */
+  singleStore: boolean;
 };
 
 export function accessFrom(auth: AuthProps): Access {
@@ -71,6 +75,7 @@ export function accessFrom(auth: AuthProps): Access {
     currencies: (auth.currencies?.length ? auth.currencies : [...SUPPORTED_CURRENCIES]),
     timezone: auth.timezone ?? 'UTC',
     isReseller: auth.is_reseller === true,
+    singleStore: auth.edition === 'single',
   };
 }
 
