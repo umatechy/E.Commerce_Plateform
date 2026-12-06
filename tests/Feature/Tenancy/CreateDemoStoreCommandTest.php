@@ -60,6 +60,24 @@ final class CreateDemoStoreCommandTest extends TestCase
         $this->getJson('/api/v1/storefront/products', ['X-Store-Slug' => $store->slug])->assertOk()->assertJsonCount(15, 'data.products');
     }
 
+    public function test_a_basic_demo_store_gets_its_theme_with_the_sections_basic_includes(): void
+    {
+        $this->artisan('demo:store', ['--package' => 'basic', '--theme' => 'default', '--no-pictures' => true])
+            ->doesntExpectOutputToContain('Theme not applied')
+            ->assertSuccessful();
+
+        $store = Store::query()->where('name', 'Umar Techy Demo Store')->firstOrFail();
+        $theme = \App\Domain\Theme\Models\StoreTheme::query()->withoutTenantScope()->where('store_id', $store->id)->firstOrFail();
+        $types = array_column($theme->published_config['sections'], 'type');
+
+        $this->assertSame('default', $theme->theme->key);
+        $this->assertContains('hero', $types);
+        $this->assertNotContains('trust_badges', $types);
+        foreach ($types as $type) {
+            $this->assertTrue(\App\Domain\Theme\Support\ThemeOptions::isBasicSection($type), "{$type} is a basic section");
+        }
+    }
+
     public function test_it_refuses_in_production_and_does_not_reuse_an_existing_account(): void
     {
         $this->app['env'] = 'production';

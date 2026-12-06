@@ -145,6 +145,11 @@ final class DemoStoreContent
             ]]],
             ['type' => 'footer', 'position' => 99, 'is_visible' => true, 'config' => []],
         ];
+        // The package decides which home page sections a store may have (B36): a Basic
+        // demo store keeps the basic ones, instead of failing to publish the theme at all.
+        if (! app(\App\Domain\Theme\Services\ThemeEntitlements::class)->allows('homepage.advanced_sections')) {
+            $config['sections'] = array_values(array_filter($config['sections'], fn (array $section) => \App\Domain\Theme\Support\ThemeOptions::isBasicSection($section['type'])));
+        }
         // Phase B38: the same texts in Urdu (shown when the store offers Urdu).
         $config['branding']['translations'] = ['ur' => ['tagline' => 'عطر، کپڑے اور گھر کی ضروری چیزیں']];
         foreach ($config['sections'] as $i => $section) {
