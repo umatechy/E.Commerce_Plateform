@@ -20,7 +20,7 @@ use App\Domain\Theme\Models\SectionType;
  */
 final class ThemeOptions
 {
-    public const COLOR_TOKENS = ['primary', 'secondary', 'accent', 'background', 'surface', 'text', 'muted', 'border', 'success', 'warning', 'error'];
+    public const COLOR_TOKENS = ['primary', 'primary_foreground', 'primary_hover', 'secondary', 'accent', 'background', 'surface', 'text', 'muted', 'border', 'success', 'warning', 'error'];
 
     /**
      * Self-hosted fonts (no third-party font requests — Module 17 §8 "privacy-aware"); system-ui needs no file.

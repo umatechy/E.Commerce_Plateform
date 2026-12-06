@@ -44,7 +44,7 @@ export default function Help({ storefront, seo, categories, query, results }: Pr
             placeholder={t('For example: return, delivery, payment')}
             className="w-full rounded-sf border border-sf-border bg-sf-bg px-3 py-2"
           />
-          <button type="submit" className="sf-btn rounded-sf bg-sf-primary px-4 py-2 font-medium text-white">
+          <button type="submit" className="sf-btn rounded-sf bg-sf-primary px-4 py-2 font-medium text-sf-on-primary">
             {t('Search')}
           </button>
         </form>

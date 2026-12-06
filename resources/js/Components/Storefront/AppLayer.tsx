@@ -81,7 +81,7 @@ export default function AppLayer({ shell }: { shell: Shell }) {
       {app.updateReady && (
         <div role="status" className="flex flex-wrap items-center justify-center gap-3 bg-sf-surface px-4 py-2 text-center text-sm">
           <span>{t('A new version of this store is ready.')}</span>
-          <button type="button" onClick={applyUpdate} className="sf-btn rounded-sf bg-sf-primary px-3 py-1 font-medium text-white">
+          <button type="button" onClick={applyUpdate} className="sf-btn rounded-sf bg-sf-primary px-3 py-1 font-medium text-sf-on-primary">
             {t('Refresh')}
           </button>
         </div>
@@ -127,7 +127,7 @@ function InstallOffer({ shell, canInstall, standalone }: { shell: Shell; canInst
               <button
                 type="button"
                 onClick={() => install().then(() => setVisible(false))}
-                className="sf-btn rounded-sf bg-sf-primary px-3 py-1.5 font-medium text-white"
+                className="sf-btn rounded-sf bg-sf-primary px-3 py-1.5 font-medium text-sf-on-primary"
               >
                 {t('Install')}
               </button>

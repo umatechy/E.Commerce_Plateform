@@ -97,7 +97,7 @@ function DetailsForm({ storefront, customer, onSaved }: Shared & { customer: Cus
         <input type="checkbox" checked={form.whatsapp_opt_in} onChange={(e) => setForm({ ...form, whatsapp_opt_in: e.target.checked })} />
         {t('Send my order updates on WhatsApp')}
       </label>
-      <button type="submit" className="sf-btn rounded-sf bg-sf-primary px-4 py-2 font-medium text-white">
+      <button type="submit" className="sf-btn rounded-sf bg-sf-primary px-4 py-2 font-medium text-sf-on-primary">
         {t('Save details')}
       </button>
       <Message notice={notice} />

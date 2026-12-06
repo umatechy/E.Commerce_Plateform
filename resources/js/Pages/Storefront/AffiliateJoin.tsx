@@ -57,7 +57,7 @@ export default function AffiliateJoin({ storefront, seo, program }: StorefrontPa
             [t('Earn'), t('Orders placed through your link earn you a commission, paid once the order is delivered and settled.')],
           ].map(([title, text], i) => (
             <div key={title} className="rounded-sf border border-sf-border bg-sf-surface p-4">
-              <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-sf-primary text-sm font-bold text-white">{i + 1}</span>
+              <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-full bg-sf-primary text-sm font-bold text-sf-on-primary">{i + 1}</span>
               <p className="mt-3 font-semibold">{title}</p>
               <p className="mt-1 text-sm text-sf-muted">{text}</p>
             </div>
@@ -122,7 +122,7 @@ export default function AffiliateJoin({ storefront, seo, program }: StorefrontPa
             {error && Object.keys(errors).length === 0 && (
               <p role="alert" className="text-sm text-sf-error">{error}</p>
             )}
-            <button type="submit" disabled={busy} className="sf-btn rounded-sf bg-sf-primary px-5 py-2.5 font-medium text-white disabled:opacity-60">
+            <button type="submit" disabled={busy} className="sf-btn rounded-sf bg-sf-primary px-5 py-2.5 font-medium text-sf-on-primary disabled:opacity-60">
               {busy ? t('Sending…') : t('Send application')}
             </button>
           </form>

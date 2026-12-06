@@ -8,6 +8,7 @@ import { Card, ErrorPanel, PackageNotice, Skeleton, Tabs, AccessNotice } from '@
 import ThemeLibrary from '@/Components/Theme/ThemeLibrary';
 import ImageUploadField from '@/Components/ui/ImageUploadField';
 import SectionEditor from '@/Components/Theme/SectionEditor';
+import LogoBrandAdvisor from '@/Components/Theme/LogoBrandAdvisor';
 import { useAccess, useAuth } from '@/lib/access';
 import { useApi } from '@/lib/useApi';
 import { useAction, useUnsavedWarning } from '@/lib/useForm';
@@ -49,7 +50,7 @@ import {
 type Publication = { id: number; published_at: string };
 
 const COLORS: [string, string][] = [
-  ['primary', 'Primary (buttons)'], ['secondary', 'Secondary'], ['accent', 'Accent (links)'], ['background', 'Background'], ['surface', 'Surface (panels)'], ['text', 'Text'],
+  ['primary', 'Primary (buttons)'], ['primary_foreground', 'Text on primary buttons'], ['primary_hover', 'Primary, pointed at'], ['secondary', 'Secondary'], ['accent', 'Accent (links)'], ['background', 'Background'], ['surface', 'Surface (panels)'], ['text', 'Text'],
   ['muted', 'Muted text'], ['border', 'Borders'], ['success', 'Success'], ['warning', 'Warning'], ['error', 'Error / sale'],
 ];
 const SOCIAL = ['facebook', 'instagram', 'twitter', 'tiktok', 'youtube'];
@@ -99,7 +100,7 @@ export function toPayload(config: Config): Config {
   };
 }
 
-function ColorField({ label, value, placeholder, onChange, disabled }: { label: string; value: string; placeholder: string; onChange: (value: string) => void; disabled: boolean }) {
+function ColorField({ label, value, placeholder, onChange, disabled, emptyText }: { label: string; value: string; placeholder: string; onChange: (value: string) => void; disabled: boolean; emptyText?: string }) {
   const id = useId();
   const valid = /^#[0-9a-fA-F]{6}$/.test(value);
 
@@ -108,7 +109,7 @@ function ColorField({ label, value, placeholder, onChange, disabled }: { label: 
       <label htmlFor={id} className="block text-sm font-medium text-slate-700">{label}</label>
       <div className="mt-1 flex items-center gap-2">
         <input type="color" aria-label={`${label} colour picker`} value={valid ? value : /^#[0-9a-fA-F]{6}$/.test(placeholder) ? placeholder : '#ffffff'} disabled={disabled} onChange={(e) => onChange(e.target.value.toUpperCase())} className={`h-9 w-10 rounded border border-slate-300 bg-white p-0.5 ${FOCUS_RING}`} />
-        <input id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} placeholder={placeholder ? `Theme: ${placeholder}` : 'Not set'} maxLength={7} className={`block w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-sm ${FOCUS_RING}`} />
+        <input id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} placeholder={placeholder ? `Theme: ${placeholder}` : (emptyText ?? 'Not set')} maxLength={7} className={`block w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-sm ${FOCUS_RING}`} />
       </div>
     </div>
   );
@@ -202,7 +203,7 @@ export default function Theme() {
   const setLayout = (key: string, value: string | boolean) => change({ ...config, layout: { ...(config.layout ?? {}), [key]: key === 'grid_columns' ? Number(value) : value } });
   const setMotion = (key: string, value: string | boolean) => change({ ...config, motion: { ...(config.motion ?? {}), [key]: value } });
   const locked = (feature?: string) => (feature ? !has(feature) : false);
-  const buttonContrast = contrast(effective('primary'), '#FFFFFF');
+  const buttonContrast = contrast(effective('primary'), effective('primary_foreground') || '#FFFFFF');
   const textContrast = contrast(effective('text'), effective('background'));
 
   // Phase B32 (Module 17 §19): a short-lived link that shows this store's
@@ -231,6 +232,10 @@ export default function Theme() {
     sections.splice(index + by, 0, moved);
     change({ ...config, sections });
   };
+  // Phase B59: a theme and colours from the logo go into the draft. A new theme brings its own
+  // type, layout and animation, so only the colours are kept as the store's own.
+  const applyBrand = (themeKey: string | null, tokens: Record<string, string>) =>
+    change(themeKey ? { ...config, theme: themeKey, tokens: { ...tokens }, layout: undefined, motion: undefined } : { ...config, tokens: { ...config.tokens, ...tokens } });
   const addSection = () => {
     const sections = [...config.sections, { type: adding, position: config.sections.length, is_visible: true, config: {} }];
     change({ ...config, sections: canReorder ? sections : canonicalSort(sections) });
@@ -290,15 +295,21 @@ export default function Theme() {
 
       <div role="tabpanel" hidden={tab !== 'look'} className="space-y-4">
         <Card title="Colours" description="Six-digit hex colours, such as #1A2B3C. Leave one empty to use the theme’s own (shown in grey).">
+          {canEdit && (
+            <p className="mb-4 flex items-center gap-2 rounded-lg bg-brand-50 p-3 text-sm text-brand-900">
+              <span>Not sure which colours? Under Branding, upload your logo and press “Get theme and brand colours”.</span>
+              <Button size="sm" variant="ghost" onClick={() => setTab('brand')}>Go to Branding</Button>
+            </p>
+          )}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {COLORS.map(([key, label]) => (
-              <ColorField key={key} label={label} value={token(key)} placeholder={defaults.tokens[key] ?? ''} disabled={!canEdit} onChange={(value) => change({ ...config, tokens: { ...config.tokens, [key]: value } })} />
+              <ColorField key={key} label={label} value={token(key)} placeholder={defaults.tokens[key] ?? (key === 'primary_foreground' ? '#FFFFFF' : '')} emptyText={key === 'primary_hover' ? 'Automatic: a little darker' : undefined} disabled={!canEdit} onChange={(value) => change({ ...config, tokens: { ...config.tokens, [key]: value } })} />
             ))}
           </div>
           {((buttonContrast !== null && buttonContrast < 4.5) || (textContrast !== null && textContrast < 4.5)) && (
             <p role="status" className="mt-4 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
               Some text may be hard to read:
-              {buttonContrast !== null && buttonContrast < 4.5 && ` white text on the primary colour has a contrast of ${buttonContrast.toFixed(1)}:1;`}
+              {buttonContrast !== null && buttonContrast < 4.5 && ` the button text on the primary colour has a contrast of ${buttonContrast.toFixed(1)}:1;`}
               {textContrast !== null && textContrast < 4.5 && ` the text colour on the background has ${textContrast.toFixed(1)}:1;`} 4.5:1 or more is recommended.
             </p>
           )}
@@ -400,6 +411,9 @@ export default function Theme() {
           <div className="grid gap-4 sm:grid-cols-2">
             <ImageUploadField label="Logo" purpose="logo" disabled={!canEdit} value={config.branding.logo_url ?? ''} onChange={(value) => change({ ...config, branding: { ...config.branding, logo_url: value } })} hint="Shown in the header instead of the store name. A wide image about 400 × 120 pixels works well. Up to 5 MB." />
             <ImageUploadField label="Favicon" purpose="favicon" disabled={!canEdit} value={config.branding.favicon_url ?? ''} onChange={(value) => change({ ...config, branding: { ...config.branding, favicon_url: value } })} hint="The small icon in the browser tab. A square image, at least 32 × 32 pixels." />
+            <div className="sm:col-span-2">
+              <LogoBrandAdvisor logoUrl={config.branding.logo_url ?? ''} canEdit={canEdit} onApply={applyBrand} />
+            </div>
             <div className="sm:col-span-2">
               <TextField label="Tagline" optional disabled={!canEdit} maxLength={255} value={config.branding.tagline ?? ''} onChange={(value) => change({ ...config, branding: { ...config.branding, tagline: value } })} />
             </div>

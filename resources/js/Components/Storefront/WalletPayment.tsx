@@ -186,7 +186,7 @@ export default function WalletPayment({ storefront, paymentId, token, initial, d
                   role="radio"
                   aria-checked={chosen.method === option.method}
                   onClick={() => setMethod(option.method)}
-                  className={`rounded-sf border px-3 py-1.5 text-sm ${chosen.method === option.method ? 'border-sf-primary bg-sf-primary text-white' : 'border-sf-border'}`}
+                  className={`rounded-sf border px-3 py-1.5 text-sm ${chosen.method === option.method ? 'border-sf-primary bg-sf-primary text-sf-on-primary' : 'border-sf-border'}`}
                 >
                   {walletName(option, t)}
                 </button>
@@ -216,7 +216,7 @@ export default function WalletPayment({ storefront, paymentId, token, initial, d
             ))}
           </div>
           {retryError && <p role="alert" className="rounded-sf bg-red-50 p-2 text-sm text-sf-error">{retryError}</p>}
-          <button type="submit" disabled={busy} className="sf-btn w-full rounded-sf bg-sf-primary px-4 py-3 font-semibold text-white disabled:opacity-50">
+          <button type="submit" disabled={busy} className="sf-btn w-full rounded-sf bg-sf-primary px-4 py-3 font-semibold text-sf-on-primary disabled:opacity-50">
             {busy ? t('Sending…') : t('Send payment request for {amount}', { amount })}
           </button>
         </form>

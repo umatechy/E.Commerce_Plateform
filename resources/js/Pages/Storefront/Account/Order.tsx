@@ -108,7 +108,7 @@ export default function Order({ storefront, seo, order_id }: StorefrontPageProps
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-sm">{t('This order is waiting for your payment of {amount}.', { amount: money(awaiting.amount_minor) })}</p>
-                  <button type="button" onClick={() => setPaying(true)} className="sf-btn rounded-sf bg-sf-primary px-4 py-2 font-medium text-white">{t('Pay now')}</button>
+                  <button type="button" onClick={() => setPaying(true)} className="sf-btn rounded-sf bg-sf-primary px-4 py-2 font-medium text-sf-on-primary">{t('Pay now')}</button>
                 </div>
               )}
             </div>

@@ -57,14 +57,14 @@ function HomeSection({ section, shell }: { section: Section; shell: Shell }) {
       return <Hero section={section} shell={shell} />;
     case 'promotional_banner':
       return (
-        <Reveal as="section" className="relative overflow-hidden rounded-sf-lg bg-sf-primary px-6 py-10 text-white sm:px-10">
+        <Reveal as="section" className="relative overflow-hidden rounded-sf-lg bg-sf-primary px-6 py-10 text-sf-on-primary sm:px-10">
           {section.image_url && <img src={section.image_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />}
           <div className="relative flex flex-wrap items-center justify-between gap-4">
             <div className="max-w-xl">
               {section.heading && <h2 className="text-2xl font-bold sm:text-3xl">{section.heading}</h2>}
               {section.subheading && <p className="mt-2 text-white/85">{section.subheading}</p>}
             </div>
-            <Link href={section.cta_url ?? `${base}/products`} className="sf-btn rounded-sf bg-white px-5 py-2.5 font-semibold text-sf-primary">
+            <Link href={section.cta_url ?? `${base}/products`} className="sf-btn rounded-sf bg-white px-5 py-2.5 font-semibold text-neutral-900 hover:bg-neutral-100">
               {section.cta_label || t('Shop now')}
             </Link>
           </div>
@@ -204,15 +204,19 @@ function Hero({ section, shell }: { section: Banner; shell: Shell }) {
   const style = layoutOf(shell).hero_style;
   const t = useT();
   const base = shell.base_path;
-  const cta = (
-    <Link href={section.cta_url ?? `${base}/products`} className="sf-btn mt-7 inline-block rounded-sf bg-sf-primary px-6 py-3 font-semibold text-white hover:opacity-90">
+  // On the full-bleed colour the button is white with dark text (Phase B59: readable whatever the brand colour).
+  const cta = (onColour = false) => (
+    <Link
+      href={section.cta_url ?? `${base}/products`}
+      className={`sf-btn mt-7 inline-block rounded-sf px-6 py-3 font-semibold ${onColour ? 'bg-white text-neutral-900 hover:bg-neutral-100' : 'bg-sf-primary text-sf-on-primary hover:opacity-90'}`}
+    >
       {section.cta_label || t('Shop now')}
     </Link>
   );
   const text = (inverted: boolean) => (
     <>
       {section.heading && <h1 className={`font-bold leading-tight ${style === 'fullbleed' ? 'text-4xl sm:text-6xl' : 'text-4xl sm:text-5xl'}`}>{section.heading}</h1>}
-      {section.subheading && <p className={`mt-4 max-w-xl text-lg ${inverted ? 'text-white/85' : 'text-sf-muted'}`}>{section.subheading}</p>}
+      {section.subheading && <p className={`mt-4 max-w-xl text-lg ${inverted ? 'text-sf-on-primary-muted' : 'text-sf-muted'}`}>{section.subheading}</p>}
     </>
   );
 
@@ -222,7 +226,7 @@ function Hero({ section, shell }: { section: Banner; shell: Shell }) {
         <Reveal className="flex flex-col justify-center px-8 py-14 sm:px-12">
           {shell.store.tagline && <p className="mb-3 text-sm uppercase tracking-[0.2em] text-sf-accent">{shell.store.tagline}</p>}
           {text(false)}
-          <div>{cta}</div>
+          <div>{cta()}</div>
         </Reveal>
         <div className="relative min-h-[16rem] bg-sf-primary">
           {section.image_url ? (
@@ -237,11 +241,11 @@ function Hero({ section, shell }: { section: Banner; shell: Shell }) {
 
   if (style === 'fullbleed') {
     return (
-      <section className="relative -mx-4 overflow-hidden px-4 py-20 text-white sm:py-28" data-hero="fullbleed" style={{ background: 'linear-gradient(120deg, var(--sf-primary), var(--sf-accent))', marginTop: 'calc(-2rem * var(--sf-density, 1))' }}>
+      <section className="relative -mx-4 overflow-hidden px-4 py-20 text-sf-on-primary sm:py-28" data-hero="fullbleed" style={{ background: 'linear-gradient(120deg, var(--sf-primary), var(--sf-hero-end, var(--sf-accent)))', marginTop: 'calc(-2rem * var(--sf-density, 1))' }}>
         {section.image_url && <img src={section.image_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />}
-        <Reveal className="relative mx-auto max-w-4xl text-center [&_a]:bg-white [&_a]:text-sf-primary">
+        <Reveal className="relative mx-auto max-w-4xl text-center">
           {text(true)}
-          {cta}
+          {cta(true)}
         </Reveal>
       </section>
     );
@@ -254,7 +258,7 @@ function Hero({ section, shell }: { section: Banner; shell: Shell }) {
       {section.image_url && <img src={section.image_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />}
       <Reveal className={`relative ${centered ? 'mx-auto max-w-2xl [&_p]:mx-auto' : 'max-w-xl'}`}>
         {text(false)}
-        {cta}
+        {cta()}
       </Reveal>
     </section>
   );

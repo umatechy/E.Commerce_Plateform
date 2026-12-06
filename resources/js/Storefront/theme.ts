@@ -95,9 +95,15 @@ export function themeStyle(shell: Shell): { style: CSSProperties; attributes: Re
       .map(([key, value]) => [`--sf-${key}`, value]),
   );
 
+  // Phase B59: the full-bleed hero fades from the primary colour. With light text it ends on the
+  // accent; with dark text (a light brand colour) it ends on the hover shade, so the text stays readable.
+  const darkOnPrimary = typeof tokens.primary_foreground === 'string' && luminance(tokens.primary_foreground) < 0.4;
+  const heroEnd = darkOnPrimary ? (tokens.primary_hover ?? tokens.primary) : undefined;
+
   return {
     style: {
       ...colors,
+      ...(heroEnd ? { '--sf-hero-end': heroEnd } : {}),
       '--sf-radius': radius,
       '--sf-radius-lg': radiusLarge,
       '--sf-shadow': shadow,
@@ -130,4 +136,16 @@ export const StorefrontThemeContext = createContext<StorefrontTheme | null>(null
 
 export function useStorefrontTheme(): StorefrontTheme | null {
   return useContext(StorefrontThemeContext);
+}
+
+/** WCAG relative luminance of a #RRGGBB colour (0 black – 1 white); 1 for anything else. */
+export function luminance(hex: string): number {
+  if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return 1;
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }

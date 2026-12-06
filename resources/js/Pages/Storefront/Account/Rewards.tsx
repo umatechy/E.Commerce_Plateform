@@ -50,7 +50,7 @@ export default function Rewards({ storefront, seo }: StorefrontPageProps) {
                 {data.value_minor > 0 && <p className="mt-1 text-sm">{t('Worth {amount} of store credit', { amount: money(data.value_minor) })}</p>}
               </div>
               {data.tier && (
-                <p className="rounded-full bg-sf-primary px-3 py-1 text-sm font-semibold text-white">
+                <p className="rounded-full bg-sf-primary px-3 py-1 text-sm font-semibold text-sf-on-primary">
                   {t('{tier} member', { tier: data.tier.name })}
                 </p>
               )}
@@ -178,7 +178,7 @@ function Redeem({ storefront, data, money, onDone }: { storefront: StorefrontPag
             <span className="min-w-24 px-2 text-center font-semibold tabular-nums" aria-live="polite">{t('{points} points', { points: points.toLocaleString() })}</span>
             <button type="button" className="px-3 py-2 text-lg disabled:opacity-40" onClick={() => setPoints(Math.min(most, points + step))} disabled={points + step > most} aria-label={t('More points')}>+</button>
           </div>
-          <button type="button" onClick={redeem} disabled={busy} className="sf-btn rounded-sf bg-sf-primary px-5 py-2.5 font-semibold text-white disabled:opacity-60">
+          <button type="button" onClick={redeem} disabled={busy} className="sf-btn rounded-sf bg-sf-primary px-5 py-2.5 font-semibold text-sf-on-primary disabled:opacity-60">
             {busy ? t('Please wait…') : t('Get {amount} store credit', { amount: money(valueOf(program, points)) })}
           </button>
         </div>

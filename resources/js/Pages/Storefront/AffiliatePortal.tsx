@@ -116,7 +116,7 @@ function PortalView({ data, token, t, storefront, onSaved }: { data: Portal; tok
           <p className="mt-1 text-sm text-sf-muted">{t('Share it anywhere. Orders placed within the attribution window after a visit through it count for you.')}</p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">
             <input readOnly value={data.link} aria-label={t('Your link')} onFocus={(e) => e.currentTarget.select()} className={`${input} font-mono text-sm`} />
-            <button type="button" onClick={() => copy(data.link, 'link')} className="sf-btn rounded-sf bg-sf-primary px-4 py-2 font-medium text-white">
+            <button type="button" onClick={() => copy(data.link, 'link')} className="sf-btn rounded-sf bg-sf-primary px-4 py-2 font-medium text-sf-on-primary">
               {copied === 'link' ? t('Copied') : t('Copy link')}
             </button>
           </div>
@@ -319,7 +319,7 @@ function PayoutForm({ storefront, token, current, t, onDone, onCancel }: { store
       {error && Object.keys(errors).length === 0 && <p role="alert" className="text-sf-error">{error}</p>}
       <p className="text-xs text-sf-muted">{t('Kept encrypted. The store sees the full account only when it pays you.')}</p>
       <div className="flex gap-2">
-        <button type="submit" disabled={busy} className="sf-btn rounded-sf bg-sf-primary px-4 py-2 font-medium text-white disabled:opacity-60">{busy ? t('Saving…') : t('Save')}</button>
+        <button type="submit" disabled={busy} className="sf-btn rounded-sf bg-sf-primary px-4 py-2 font-medium text-sf-on-primary disabled:opacity-60">{busy ? t('Saving…') : t('Save')}</button>
         <button type="button" onClick={onCancel} className="rounded-sf border border-sf-border px-4 py-2">{t('Cancel')}</button>
       </div>
     </form>

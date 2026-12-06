@@ -75,7 +75,7 @@ export default function ProductReviews({ shell, slug, summary }: { shell: Shell;
         </p>
       )}
       {state?.can_review && !state.own && !writing && (
-        <button type="button" onClick={() => setWriting(true)} className="sf-btn mb-6 rounded-sf bg-sf-primary px-4 py-2 font-medium text-white">{t('Write a review')}</button>
+        <button type="button" onClick={() => setWriting(true)} className="sf-btn mb-6 rounded-sf bg-sf-primary px-4 py-2 font-medium text-sf-on-primary">{t('Write a review')}</button>
       )}
       {state?.reason === 'sign_in' && (
         <p className="mb-6 text-sm text-sf-muted">
@@ -169,7 +169,7 @@ function ReviewForm({ shell, slug, own, onDone, onCancel }: { shell: Shell; slug
       <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder={t('Title (optional)')} aria-label={t('Title')} className={input} />
       <textarea value={body} onChange={(e) => setBody(e.target.value)} required minLength={10} maxLength={2000} rows={4} placeholder={t('What did you think of it?')} aria-label={t('Your review')} className={input} />
       <div className="flex gap-2">
-        <button type="submit" disabled={busy} className="sf-btn rounded-sf bg-sf-primary px-4 py-2 font-medium text-white disabled:opacity-50">{busy ? t('Sending…') : t('Send review')}</button>
+        <button type="submit" disabled={busy} className="sf-btn rounded-sf bg-sf-primary px-4 py-2 font-medium text-sf-on-primary disabled:opacity-50">{busy ? t('Sending…') : t('Send review')}</button>
         <button type="button" onClick={onCancel} className="rounded-sf border border-sf-border px-4 py-2">{t('Cancel')}</button>
       </div>
     </form>

@@ -554,6 +554,8 @@ Route::middleware(['auth:sanctum', 'session.track', 'staff.principal', 'required
     Route::post('/store/theme/select', [StoreThemeController::class, 'select'])->middleware('throttle:30,1,theme-select');
     // Phase B37 (Module 17 §6–7): logo, favicon, banner and sharing images as JPG/PNG uploads.
     Route::post('/store/media', [\App\Domain\Theme\Http\Controllers\StoreMediaController::class, 'store'])->middleware('throttle:30,1,store-media');
+    // Phase B59 (Module 17 §5–6): the theme and brand colours that suit an uploaded logo. Nothing is saved.
+    Route::post('/store/theme/logo-colours', \App\Domain\Theme\Http\Controllers\LogoColoursController::class)->middleware('throttle:20,1,theme-logo-colours');
     Route::put('/store/theme/draft', [StoreThemeController::class, 'updateDraft']);
     Route::post('/store/theme/publish', [StoreThemeController::class, 'publish']);
     Route::post('/store/theme/preview', [StoreThemeController::class, 'previewLink'])->middleware('throttle:20,1,theme-preview'); // Phase B32

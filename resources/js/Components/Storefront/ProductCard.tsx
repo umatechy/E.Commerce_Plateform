@@ -147,7 +147,7 @@ function QuickAdd({ product, href }: { product: Card; href: string }) {
         type="button"
         onClick={add}
         disabled={state.type === 'busy'}
-        className={`sf-btn w-full rounded-sf bg-sf-primary px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60 ${state.type === 'added' ? 'sf-added' : ''}`}
+        className={`sf-btn w-full rounded-sf bg-sf-primary px-3 py-1.5 text-sm font-semibold text-sf-on-primary hover:opacity-90 disabled:opacity-60 ${state.type === 'added' ? 'sf-added' : ''}`}
       >
         {state.type === 'busy' ? t('Adding…') : state.type === 'added' ? t('Added ✓') : t('Add to cart')}
         <span className="sr-only"> {product.name}</span>

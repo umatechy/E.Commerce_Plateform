@@ -175,7 +175,7 @@ export default function Product({
                       type="button"
                       onClick={() => choose(option.name, value)}
                       aria-pressed={selected}
-                      className={`rounded-sf border px-3 py-1 text-sm ${selected ? 'border-sf-primary bg-sf-primary text-white' : 'border-sf-border'} ${selectable ? '' : 'opacity-40 line-through'}`}
+                      className={`rounded-sf border px-3 py-1 text-sm ${selected ? 'border-sf-primary bg-sf-primary text-sf-on-primary' : 'border-sf-border'} ${selectable ? '' : 'opacity-40 line-through'}`}
                     >
                       {value}
                     </button>
@@ -205,7 +205,7 @@ export default function Product({
               type="button"
               onClick={addToCart}
               disabled={!purchasable || status.type === 'busy'}
-              className="sf-btn flex-1 rounded-sf bg-sf-primary px-5 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="sf-btn flex-1 rounded-sf bg-sf-primary px-5 py-3 font-semibold text-sf-on-primary disabled:cursor-not-allowed disabled:opacity-50"
             >
               {status.type === 'busy' ? t('Adding…') : purchasable ? t('Add to cart') : t('Unavailable')}
             </button>
@@ -221,7 +221,7 @@ export default function Product({
                 type="button"
                 onClick={addToCart}
                 disabled={status.type === 'busy'}
-                className="sf-btn rounded-sf bg-sf-primary px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                className="sf-btn rounded-sf bg-sf-primary px-5 py-2.5 text-sm font-semibold text-sf-on-primary disabled:opacity-50"
               >
                 {status.type === 'busy' ? t('Adding…') : t('Add to cart')}
               </button>

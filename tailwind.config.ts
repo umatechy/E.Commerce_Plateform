@@ -26,6 +26,13 @@ export default {
           950: 'rgb(var(--brand-950) / <alpha-value>)',
         },
         'sf-primary': 'var(--sf-primary, #111827)',
+        // Phase B59 (Module 17 §4 color.primary_foreground): text on primary buttons and the coloured header,
+        // and the button colour when pointed at (a little darker when the store sets none).
+        'sf-on-primary': 'var(--sf-primary_foreground, #ffffff)',
+        'sf-on-primary-muted': 'color-mix(in srgb, var(--sf-primary_foreground, #ffffff) 85%, transparent)',
+        'sf-on-primary-line': 'color-mix(in srgb, var(--sf-primary_foreground, #ffffff) 40%, transparent)',
+        'sf-on-primary-wash': 'color-mix(in srgb, var(--sf-primary_foreground, #ffffff) 12%, transparent)',
+        'sf-primary-hover': 'var(--sf-primary_hover, color-mix(in srgb, var(--sf-primary, #111827) 85%, #000000))',
         'sf-accent': 'var(--sf-accent, #2563eb)',
         'sf-bg': 'var(--sf-background, #ffffff)',
         'sf-surface': 'var(--sf-surface, #f9fafb)',

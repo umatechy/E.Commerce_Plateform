@@ -76,7 +76,7 @@ export default function StoreLayout({ shell, seo, children }: PropsWithChildren<
             </a>
           </div>
         )}
-        {shell.announcement && <div className="bg-sf-primary px-4 py-2 text-center text-sm text-white">{shell.announcement}</div>}
+        {shell.announcement && <div className="bg-sf-primary px-4 py-2 text-center text-sm text-sf-on-primary">{shell.announcement}</div>}
         <AppLayer shell={shell} />
 
         <Header shell={shell} layout={layout} container={container} />
@@ -101,7 +101,7 @@ function Logo({ shell, size = 'text-xl' }: { shell: Shell; size?: string }) {
 
 function Actions({ shell, inverted = false }: { shell: Shell; inverted?: boolean }) {
   const base = shell.base_path;
-  const hover = inverted ? 'hover:bg-white/10' : 'hover:bg-sf-surface';
+  const hover = inverted ? 'hover:bg-sf-on-primary-wash' : 'hover:bg-sf-surface';
   const t = useT();
 
   // UI-4: the number of items in the cart, kept from the last cart the shop saw.
@@ -123,12 +123,12 @@ function Actions({ shell, inverted = false }: { shell: Shell; inverted?: boolean
       <Link
         href={`${base}/cart`}
         aria-label={count === 1 ? t('Cart, 1 item') : count > 1 ? t('Cart, {count} items', { count }) : t('Cart')}
-        className={`sf-btn relative inline-flex items-center gap-1.5 rounded-sf border px-2.5 py-2 text-sm font-medium ${inverted ? 'border-white/40' : 'border-sf-border'}`}
+        className={`sf-btn relative inline-flex items-center gap-1.5 rounded-sf border px-2.5 py-2 text-sm font-medium ${inverted ? 'border-sf-on-primary-line' : 'border-sf-border'}`}
       >
         <Icon name="cart" size={18} />
         <span className="hidden sm:inline" aria-hidden="true">{t('Cart')}</span>
         {count > 0 && (
-          <span aria-hidden="true" className="absolute -end-2 -top-2 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-sf-primary px-1 text-[11px] font-bold leading-none text-white ring-2 ring-sf-bg">
+          <span aria-hidden="true" className="absolute -end-2 -top-2 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-sf-primary px-1 text-[11px] font-bold leading-none text-sf-on-primary ring-2 ring-sf-bg">
             {count > 99 ? '99+' : count}
           </span>
         )}
@@ -237,10 +237,10 @@ function Header({ shell, layout, container }: { shell: Shell; layout: ThemeLayou
       );
     case 'split':
       return (
-        <header className={`${sticky} ${shadow} bg-sf-primary text-white`} data-header="split">
+        <header className={`${sticky} ${shadow} bg-sf-primary text-sf-on-primary`} data-header="split">
           <div className={`mx-auto flex ${container} flex-wrap items-center gap-x-8 gap-y-3 px-4 py-4`}>
             <Logo shell={shell} size="text-2xl uppercase tracking-tight" />
-            <Navigation shell={shell} className="order-last w-full font-semibold lg:order-none lg:w-auto lg:flex-1" linkClass="text-white/85 hover:text-white" />
+            <Navigation shell={shell} className="order-last w-full font-semibold lg:order-none lg:w-auto lg:flex-1" linkClass="text-sf-on-primary-muted hover:text-sf-on-primary" />
             <div className="ms-auto flex items-center gap-3">
               <div className="hidden w-60 text-sf-text md:block">
                 <SearchBox shell={shell} />

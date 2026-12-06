@@ -254,7 +254,7 @@ export default function Checkout({ storefront, seo, payment_methods, payment_opt
               {chosenOption.bank ? <BankDetails bank={chosenOption.bank} reference={order.order_number} /> : <p className="text-sf-muted">{t('Please use your order number as the transfer reference.')}</p>}
             </div>
           )}
-          <Link href={base || '/'} className="sf-btn mt-8 inline-block rounded-sf bg-sf-primary px-5 py-2 font-medium text-white">
+          <Link href={base || '/'} className="sf-btn mt-8 inline-block rounded-sf bg-sf-primary px-5 py-2 font-medium text-sf-on-primary">
             {t('Continue shopping')}
           </Link>
         </div>
@@ -413,7 +413,7 @@ export default function Checkout({ storefront, seo, payment_methods, payment_opt
                 {t('You are offline. Your cart is kept; connect to the internet to place the order.')}
               </p>
             )}
-            <button type="submit" disabled={busy || !connected || cart.has_issues || methods.length === 0} className="sf-btn w-full rounded-sf bg-sf-primary px-4 py-3 font-semibold text-white disabled:opacity-50">
+            <button type="submit" disabled={busy || !connected || cart.has_issues || methods.length === 0} className="sf-btn w-full rounded-sf bg-sf-primary px-4 py-3 font-semibold text-sf-on-primary disabled:opacity-50">
               {busy ? t('Placing order…') : isWallet && summary && !summary.needs_shipping_method ? t('Place order and pay {amount}', { amount: formatMoney(summary.grand_total_minor, currency) }) : t('Place order')}
             </button>
             {isWallet && <p className="text-center text-xs text-sf-muted">{t('After you place the order, approve the payment on your phone.')}</p>}
