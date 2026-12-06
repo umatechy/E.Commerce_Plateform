@@ -134,6 +134,7 @@ final class StandaloneEditionTest extends TestCase
     {
         $store = Store::factory()->create();
         $this->single($store);
+        $this->withoutVite(); // CI runs the PHP tests without a frontend build
 
         $this->get('/')->assertRedirect('/login');
         $this->get('/register')->assertNotFound();
@@ -143,7 +144,7 @@ final class StandaloneEditionTest extends TestCase
 
     public function test_the_platform_edition_still_shows_its_home_page(): void
     {
-        $this->get('/')->assertOk()
+        $this->withoutVite()->get('/')->assertOk()
             ->assertInertia(fn ($page) => $page->component('Welcome')->where('auth.edition', 'platform'));
     }
 
