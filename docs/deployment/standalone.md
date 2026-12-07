@@ -1,0 +1,99 @@
+# A store on its own server (Standalone Edition)
+
+For the Umar Techy team. The decision and its reasons are in
+[ADR-006](../adr/ADR-006-standalone-edition.md); what each phase built is in
+[standalone-edition.md](../architecture/standalone-edition.md).
+
+One store runs on its own server — Umar Techy hosting or the customer's — on
+its own domain. It runs **the same release** as the platform: nothing in a
+customer's folder is edited code.
+
+## What goes in the customer's folder
+
+| File | From | Secret? |
+|---|---|---|
+| `umartechy-shop-<version>.zip` and its `.sha256` | `sh deploy/standalone/build-release.sh` (from a committed, tagged HEAD) | No |
+| `install.sh`, `env.standalone.example` | Written beside the ZIP by the same script | No |
+| `store-<id>-<slug>-<new|move>-<date>.utbundle` | Super Admin → the store → **Its own server** → Make the bundle | Encrypted |
+| The bundle key (43 characters) | Shown **once** when the bundle is made | **Yes** — keep it in the team's password manager, never beside the file |
+| `.env` | Made from `env.standalone.example` on the server | **Yes** — never in Git |
+
+## The server
+
+- PHP 8.3 with `bcmath ctype curl dom fileinfo gd intl mbstring openssl
+  pdo_mysql sodium tokenizer xml zip`, and `proc_open` allowed. On Hostinger
+  `sodium` is off by default: switch it on for the website (hPanel → PHP
+  extensions). The bundle cannot be opened without it.
+- MySQL 8 or MariaDB 11.8 (both are tested in CI), an **empty** database and
+  its user.
+- SSH and cron. FTP-only hosting is not supported.
+- `mysqldump` and `mysql` (backups).
+- The document root of **both** the shop domain and the admin address
+  (`admin.<domain>`) set to `~/shop/current/public`.
+
+## Install
+
+1. On the server, make `~/shop/shared/.env` from `env.standalone.example`. Fill
+   every `CHANGE`:
+   - `PLATFORM_MODE=single`, `PLATFORM_STORE_ID` = the ID shown when the bundle
+     was made (the store keeps its ID).
+   - `APP_URL=https://admin.<domain>`; `APP_KEY` from
+     `php artisan key:generate --show` (run on the server, paste nowhere else).
+   - The database, the store's mailbox, `BACKUP_ENCRYPTION_KEY`, and where
+     backups go (decision D10: the customer's storage on their hosting,
+     Umar Techy's on Umar Techy hosting).
+   - If the shell's `php` is not 8.3, write the 8.3 path to `~/shop/shared/php-bin`.
+2. Copy the ZIP, its `.sha256`, `install.sh` and the bundle to the server.
+3. Run, and type the bundle key when asked (it is not shown):
+
+   ```
+   sh install.sh umartechy-shop-<version>.zip store-<id>-….utbundle
+   ```
+
+   It checks the PHP version and extensions and the ZIP's checksum, unpacks
+   the release into `~/shop/releases/<version>`, links the shared `.env` and
+   storage, then runs `php artisan store:install`:
+
+   | Step | What it does |
+   |---|---|
+   | 1 Edition and key | `PLATFORM_MODE=single`, the store's ID, `APP_KEY` |
+   | 2 Database | Reachable, and holds no store yet |
+   | 3 Tables and reference data | Migrations; permissions, packages, themes, help |
+   | 4 Hosting check | `hosting:preflight`: nothing required may be missing |
+   | 5 Store | The bundle, decrypted and checked, loaded in one go; files restored |
+   | 6 Ready | The shop and admin addresses, and what is left by hand |
+
+   Then it caches the configuration and switches `~/shop/current` to the new
+   release. Nothing is live before that last step. It stops at the first
+   problem and says what to fix; run it again after fixing.
+4. By hand, as step 6 lists:
+   - DNS at the registrar: the shop domain and `admin.<domain>` to this
+     server; a certificate for both (the hosting panel).
+   - One cron entry, every minute: `sh ~/shop/current/deploy/hostinger/cron.sh`.
+   - The team signs in at `https://admin.<domain>/login` with their own email
+     and password and sets up two-step sign-in again (it does not move
+     between servers).
+
+A second run on an installed server is refused: new releases go through the
+update script (Phase X5).
+
+## Moving a running store
+
+Make a **move** bundle only after the store is closed on the platform (Super
+Admin → the store → Store life), so nothing is ordered there while it moves.
+The import opens it again on its own server, with its customers, orders and
+history.
+
+## Tested
+
+CI job `standalone-install` (MySQL 8.0 and MariaDB 11.8) runs
+`deploy/standalone/install-test.sh` on every push: it builds the release,
+exports a store with its own domain from a platform database, installs it
+with `install.sh` on an empty database, serves it, and checks the shop on its
+domain, the admin sign-in, that Super Admin and sign-up answer 404, and that
+a second install is refused. A developer can run it locally (it uses only the
+databases `ut_x3_platform` and `ut_x3_shop`):
+
+```
+ALLOW_DIRTY=1 DB_HOST=127.0.0.1 DB_USERNAME=root sh deploy/standalone/install-test.sh
+```

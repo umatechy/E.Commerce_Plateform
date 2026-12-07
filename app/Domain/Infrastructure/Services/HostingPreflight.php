@@ -87,12 +87,27 @@ final class HostingPreflight
             return $this->row('database', false, true, 'The database could not be reached.');
         }
 
-        // The project is tested on MySQL 8. MariaDB is a different engine: it may run, but CI does not prove it.
+        return self::judgeDatabase($version);
+    }
+
+    /**
+     * CI runs the whole suite and the store install on MySQL 8 and on MariaDB
+     * 11.8 (Phase H1, ADR-006 X3). An older MariaDB is an engine version CI
+     * does not prove: a warning, not a stop.
+     *
+     * @return array{name: string, passed: bool, required: bool, detail: string}
+     */
+    public static function judgeDatabase(string $version): array
+    {
+        preg_match('/^(\d+\.\d+(?:\.\d+)?)/', $version, $m);
+        $number = $m[1] ?? '0';
         if (stripos($version, 'mariadb') !== false) {
-            return $this->row('database', false, false, "{$version}: MariaDB, while the project is tested on MySQL 8. Run the test suite on this engine first.");
+            $tested = version_compare($number, '11.8', '>=');
+
+            return ['name' => 'database', 'passed' => $tested, 'required' => false, 'detail' => $tested ? "MariaDB {$version}" : "{$version}: MariaDB older than 11.8, the version CI tests. Run the test suite on this engine first."];
         }
 
-        return $this->row('database', version_compare($version, '8.0.0', '>='), true, "MySQL {$version}");
+        return ['name' => 'database', 'passed' => version_compare($number, '8.0.0', '>='), 'required' => true, 'detail' => "MySQL {$version}"];
     }
 
     /** @return array{name: string, passed: bool, required: bool, detail: string} */

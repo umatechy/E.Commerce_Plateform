@@ -322,6 +322,10 @@ final class StoreBundleImporter
             'trial_ends_at' => null,
         ]);
 
+        // The platform's own subdomain (store.<platform domain>) means nothing on the store's own server.
+        DB::table('domains')->where('store_id', $storeId)->where('domain_type', DomainType::PlatformSubdomain->value)
+            ->update(['status' => DomainStatus::Disabled->value, 'is_primary' => false]);
+
         $domains = DB::table('domains')->where('store_id', $storeId)->where('domain_type', DomainType::CustomDomain->value)
             ->whereNotIn('status', [DomainStatus::Removed->value, DomainStatus::Disabled->value]);
         $domains->clone()->update([

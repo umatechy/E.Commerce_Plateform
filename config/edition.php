@@ -15,6 +15,7 @@ return [
 
     'store_id' => env('PLATFORM_STORE_ID'),
 
-    // The release this installation runs (set by deploy/hostinger/build-release.sh); recorded in store bundles.
-    'release' => env('APP_RELEASE'),
+    // The release this installation runs: APP_RELEASE, else the RELEASE file a release ZIP carries
+    // (deploy/standalone/build-release.sh, e.g. v1.1.0-rc.4-27-g5e9234e). Recorded in store bundles.
+    'release' => env('APP_RELEASE') ?: (is_file(base_path('RELEASE')) ? trim((string) file_get_contents(base_path('RELEASE'))) : null),
 ];

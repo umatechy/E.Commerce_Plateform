@@ -9,8 +9,8 @@ phase built, for the team that runs installations.
 | X0 ADR | Done (2026-12-06) |
 | X1 Single-store mode | Done (2026-12-06) |
 | X2 Store bundle | Done (2026-12-06) |
-| X3 Release ZIP and installer | Next |
-| X4 Licence and add-ons | — |
+| X3 Release ZIP and installer | Done (2026-12-07) |
+| X4 Licence and add-ons | Next |
 | X5 Deploy, update, roll back from VS Code; health report | — |
 | X6 Installations register | — |
 | X7 Speed | — |
@@ -168,3 +168,68 @@ API (roles, step-up, key once, download, remove); pruning; the commands.
 - How long the platform keeps a moved store's data after the move (30 days
   proposed, owner to confirm). Until then the closed store follows the normal
   closure timeline.
+
+## X3 — release ZIP, installer, install test
+
+How the team uses it: [docs/deployment/standalone.md](../deployment/standalone.md).
+
+### The release
+
+`deploy/standalone/build-release.sh` builds `umartechy-shop-<version>.zip`
+from a committed HEAD: the code without tests, docs and CI files, production
+PHP packages, the built storefront and admin, and two marker files —
+`RELEASE` (`git describe`, e.g. `v1.1.0-rc.4-27-g5e9234e`) and
+`RELEASE_COMMIT`. Beside it: a `.sha256`, `install.sh` and
+`env.standalone.example`. One release serves the platform and every store.
+
+`config('edition.release')` reads `APP_RELEASE`, else the `RELEASE` file, so
+every store bundle records the release that made it.
+
+ZIPs are packed and unpacked with PHP's `ZipArchive`
+(`deploy/standalone/release-zip.php`), not `zip`/`unzip`, which shared
+hosting and Windows often lack. Unpacking refuses absolute paths and `..`.
+
+### The installer
+
+`install.sh` on the server (first install only — refused when a release is
+already live): checks PHP 8.3 and the `zip`, `sodium` and `pdo_mysql`
+extensions and the ZIP's checksum; unpacks into `~/shop/releases/<version>`;
+links the shared `.env`, storage and `public/storage`; runs
+`php artisan store:install`; caches; then switches `~/shop/current`. Nothing
+is live before the switch. The same layout as the Hostinger pilot
+(`deploy/hostinger/activate.sh`), so the X5 update script serves both.
+
+`store:install` (`InstallStoreCommand`), six steps, stopping at the first
+problem with what to fix: edition and key → database reachable and without a
+store → migrations and reference data (`db:seed`) → `hosting:preflight` →
+the bundle (key from `--key`, `STORE_BUNDLE_KEY`, or asked without echo) →
+the shop and admin addresses and what is left by hand (DNS, certificate,
+cron, two-step sign-in).
+
+`hosting:preflight` now counts MariaDB 11.8 or newer as tested (CI proves it);
+an older MariaDB is a warning, not a stop (`HostingPreflight::judgeDatabase`).
+
+### The install test (CI)
+
+Job `standalone-install`, on MySQL 8.0 and MariaDB 11.8, runs
+`deploy/standalone/install-test.sh`:
+
+1. build the release ZIP;
+2. on a platform database: a demo store with its own domain, exported as a
+   `new` bundle;
+3. on a second, empty database: `install.sh` with the ZIP and the bundle,
+   as on a customer's server (the hosting check runs for real);
+4. served by PHP: the shop answers on its own domain with its name; the admin
+   sign-in answers; the admin home goes to sign-in; Super Admin and sign-up
+   answer 404 `not_in_this_edition`; the shop database has the products and
+   no customers; a second install is refused.
+
+`tests/Feature/Tenancy/InstallStoreCommandTest.php` covers the refusals
+(platform edition, no bundle, no `APP_KEY`, a server that already holds a
+store).
+
+### Left for later phases
+
+- Updating and rolling back a live store, and the VS Code tasks that call
+  these scripts (X5).
+- Entitlements from a signed licence instead of the subscription row (X4).

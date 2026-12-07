@@ -36,6 +36,20 @@ final class HostingPreflightTest extends TestCase
         $this->artisan('hosting:preflight')->doesntExpectOutputToContain('S3cret')->assertFailed();
     }
 
+    public function test_mysql_8_and_mariadb_11_8_are_the_tested_engines(): void
+    {
+        $judge = fn (string $v) => \App\Domain\Infrastructure\Services\HostingPreflight::judgeDatabase($v);
+
+        $this->assertTrue($judge('8.0.40')['passed']);
+        $this->assertTrue($judge('8.0.40')['required']);
+        $this->assertFalse($judge('5.7.44')['passed']);
+        $this->assertTrue($judge('11.8.9-MariaDB-log')['passed']);                 // Hostinger
+        $this->assertTrue($judge('11.8.3-MariaDB-ubu2404')['passed']);             // CI
+        $this->assertFalse($judge('10.6.21-MariaDB')['passed']);                   // older: warned
+        $this->assertFalse($judge('10.6.21-MariaDB')['required']);                 // but not a stop
+        $this->assertStringContainsString('older than 11.8', $judge('10.11.2-MariaDB')['detail']);
+    }
+
     public function test_a_database_queue_needs_the_scheduler_to_empty_it(): void
     {
         Process::fake(['*' => Process::result('ok')]);

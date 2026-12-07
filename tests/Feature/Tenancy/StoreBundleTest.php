@@ -59,6 +59,12 @@ final class StoreBundleTest extends TestCase
             'public_id' => (string) str()->ulid(), 'store_id' => $store->id, 'hostname' => 'bundle-shop.example', 'normalized_hostname' => 'bundle-shop.example',
             'domain_type' => 'custom_domain', 'status' => 'verification_required', 'is_primary' => false, 'ssl_status' => 'none', 'created_at' => now(), 'updated_at' => now(),
         ]);
+        if (! DB::table('domains')->where('store_id', $store->id)->where('domain_type', 'platform_subdomain')->exists()) {
+            DB::table('domains')->insert([
+                'public_id' => (string) str()->ulid(), 'store_id' => $store->id, 'hostname' => 'bundle-shop.stores.example', 'normalized_hostname' => 'bundle-shop.stores.example',
+                'domain_type' => 'platform_subdomain', 'status' => 'active', 'is_primary' => true, 'ssl_status' => 'active', 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
         PaymentProviderAccount::query()->withoutGlobalScopes()->create([
             'store_id' => $store->id, 'provider' => 'jazzcash', 'environment' => 'sandbox', 'is_enabled' => true,
             'credentials' => ['merchant_id' => 'MC-TEST-1', 'password' => 'not-a-real-secret'], 'credential_hints' => ['merchant_id' => 'MC-…1'],
@@ -177,6 +183,8 @@ final class StoreBundleTest extends TestCase
         $this->assertNull($owner->mfa_confirmed_at);
         // The domain is live on its own server; Umar Techy does not bill the store.
         $this->assertDatabaseHas('domains', ['store_id' => $store->id, 'hostname' => 'bundle-shop.example', 'status' => 'active', 'is_primary' => true]);
+        // The platform subdomain the store had there is switched off on its own server.
+        $this->assertDatabaseMissing('domains', ['store_id' => $store->id, 'domain_type' => 'platform_subdomain', 'status' => 'active']);
         $this->assertDatabaseHas('subscriptions', ['store_id' => $store->id, 'status' => 'active']);
         // The storefront serves it.
         $this->getJson('/api/v1/storefront/products', ['X-Store-Slug' => $store->slug])->assertOk()->assertJsonCount(15, 'data.products');

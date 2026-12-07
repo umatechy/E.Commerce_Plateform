@@ -33,3 +33,6 @@ yarn-error.log
 /backups
 /.deployed-tag
 /.previous-tag
+
+# ADR-006 (X3): release ZIPs and the install test
+/build/

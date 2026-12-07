@@ -131,6 +131,73 @@ jobs:
           DB_PASSWORD: ""
           REDIS_HOST: 127.0.0.1
 
+  # ADR-006 (Phase X3): the Standalone Edition end to end, on both engines a
+  # store's own server may have. Build the release ZIP (production packages
+  # only), export a store from a platform database, install it with
+  # install.sh on a second, EMPTY database, serve it, and check the shop on
+  # its own domain, the admin sign-in, that platform surfaces answer 404 and
+  # that a second install is refused (deploy/standalone/install-test.sh).
+  standalone-install:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        db:
+          - { name: mysql-8.0, image: "mysql:8.0", health: "mysqladmin ping", client: "mysql-client" }
+          - { name: mariadb-11.8, image: "mariadb:11.8", health: "healthcheck.sh --connect --innodb_initialized", client: "mariadb-client" }
+    name: standalone-install (${{ matrix.db.name }})
+    services:
+      db:
+        image: ${{ matrix.db.image }}
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="${{ matrix.db.health }}" --health-interval=10s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the release is named after the last tag (git describe)
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, pdo_mysql, gd, zip, sodium, intl, bcmath
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Database client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ${{ matrix.db.client }}
+          mysql -h 127.0.0.1 -u root -e "SELECT VERSION()"
+
+      - name: Install dependencies (the platform side)
+        run: |
+          composer install --no-interaction --prefer-dist --optimize-autoloader
+          npm ci
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Build, export, install, serve, check
+        run: sh deploy/standalone/install-test.sh
+        env:
+          DB_HOST: 127.0.0.1
+          DB_USERNAME: root
+          DB_PASSWORD: ""
+
+      - name: Logs on failure
+        if: failure()
+        run: |
+          for f in build/x3/*.log build/x3/server/shared/storage/logs/*.log; do [ -f "$f" ] && { echo "== $f"; tail -80 "$f"; }; done
+
   # SRS SEC-013 / SEC-014, Module 32 §48 (Phase B29): known-vulnerability
   # scan of the dependencies. A finding fails the build.
   security:
