@@ -33,7 +33,12 @@ fi
 npm run build
 rm -f public/hot
 cp -r public/build "$TMP/public/build"
-(cd "$TMP" && "$PHP" ${COMPOSER_BIN:-composer} install --no-dev --no-interaction --no-scripts --optimize-autoloader --quiet)
+# COMPOSER_BIN: a composer.phar, run with $PHP; otherwise the `composer` on the PATH.
+if [ -n "${COMPOSER_BIN:-}" ]; then
+  (cd "$TMP" && "$PHP" "$COMPOSER_BIN" install --no-dev --no-interaction --no-scripts --optimize-autoloader --quiet)
+else
+  (cd "$TMP" && composer install --no-dev --no-interaction --no-scripts --optimize-autoloader --quiet)
+fi
 rm -f "$TMP/bootstrap/cache/"*.php
 printf '%s\n' "$VERSION" > "$TMP/RELEASE"
 printf '%s\n' "$SHA" > "$TMP/RELEASE_COMMIT"
