@@ -143,4 +143,11 @@ grep -q "Live release" "$WORK/status.log" || { cat "$WORK/status.log"; fail "ser
 if (cd "$SHOP/current" && "$PHP" artisan domains:check-dns "$SHOP_HOST" --ip=192.0.2.10 --json > "$WORK/dns.json" 2>&1); then fail "a domain that points nowhere passed the DNS check"; fi
 grep -q '"ok": false' "$WORK/dns.json" || { cat "$WORK/dns.json"; fail "the DNS check gave no answer"; }
 echo "PASS team tasks: status and the domain check"
+
+# --- X5b: the health report builds on a real install, and goes nowhere without the owner's consent --
+(cd "$SHOP/current" && "$PHP" artisan standalone:health-report --show > "$WORK/report.json" 2>&1) || { cat "$WORK/report.json"; fail "the health report did not build"; }
+grep -q '"overall"' "$WORK/report.json" || { cat "$WORK/report.json"; fail "the health report has no overall result"; }
+(cd "$SHOP/current" && "$PHP" artisan standalone:health-report > "$WORK/report-send.log" 2>&1) || { cat "$WORK/report-send.log"; fail "the health report command failed"; }
+grep -q "Skipped" "$WORK/report-send.log" || { cat "$WORK/report-send.log"; fail "a health report was sent without consent"; }
+echo "PASS health report: builds, not sent without consent"
 echo "X3/X5 install test passed."

@@ -141,6 +141,7 @@ final class StepUpTest extends TestCase
             'POST api/v1/store-lifecycle/close',
             'POST api/v1/store-lifecycle/reopen',
             'POST api/v1/store/licence', // Phase X4: a new licence on a store's own server
+            'POST api/v1/store/support-access', // Phase X5b: the owner lets the Umar Techy team in
             // Phase B47: credit notes and their approval, payment notices.
             'POST api/v1/super-admin/billing/credit-notes/{creditNote}/approve',
             'POST api/v1/super-admin/billing/credit-notes/{creditNote}/reject',

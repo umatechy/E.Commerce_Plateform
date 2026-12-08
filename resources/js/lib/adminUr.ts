@@ -61,7 +61,9 @@ export const adminUr: Record<string, string> = {
   'Close store': 'اسٹور بند کریں',
   // Phase X4: the licence of a store's own server.
   'Licence': 'لائسنس',
-  'Your licence from Umar Techy: package, add-ons and domains.': 'Umar Techy کی طرف سے آپ کا لائسنس: پیکج، ایڈ آنز اور ڈومینز۔',
+  // Phase X5b: and the owner's two decisions about the Umar Techy team.
+  'Licence & support': 'لائسنس اور سپورٹ',
+  'Your licence from Umar Techy, support access for the team and the health report.': 'Umar Techy کی طرف سے آپ کا لائسنس، ٹیم کے لیے سپورٹ رسائی اور ہیلتھ رپورٹ۔',
   Support: 'سپورٹ',
   Security: 'سیکیورٹی',
   'Partner portal': 'پارٹنر پورٹل',

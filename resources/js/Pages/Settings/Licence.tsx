@@ -11,6 +11,7 @@ import { useApi } from '@/lib/useApi';
 import { adminErrorMessage, adminFetch, wasCancelled } from '@/lib/adminApi';
 import { formatDateTime } from '@/lib/datetime';
 import { addonText, updatesText, type LicenceFields } from '@/lib/licence';
+import { HealthReportCard, SupportAccessCard } from '@/Components/Standalone/LicenceSupport';
 
 /**
  * ADR-006 §3.5 (Phase X4) — Settings → Licence, on a store's own server.
@@ -18,6 +19,9 @@ import { addonText, updatesText, type LicenceFields } from '@/lib/licence';
  * it gives, its domains, and putting a new licence file in place. A missing
  * or invalid licence never closes the shop: the store keeps the package it
  * came with until the licence is fixed.
+ *
+ * Phase X5b (§3.7) adds the owner's two decisions about Umar Techy: letting
+ * the team in for a set time (D3) and the daily health report (D9).
  */
 type Info = {
   valid: boolean; code: string; message: string; licence: LicenceFields | null;
@@ -28,7 +32,7 @@ export default function Licence() {
   const state = useApi<{ data: Info }>('/store/licence');
 
   return (
-    <AdminPage title="Licence" description="Your licence from Umar Techy for this store’s own server.">
+    <AdminPage title="Licence & support" description="Your licence from Umar Techy for this store’s own server, and how the team helps you.">
       <QueryState state={state} lines={6}>
         {({ data }) => (
           <div className="space-y-6">
@@ -37,6 +41,10 @@ export default function Licence() {
           </div>
         )}
       </QueryState>
+      <div className="mt-6 grid gap-6 xl:grid-cols-2">
+        <SupportAccessCard />
+        <HealthReportCard />
+      </div>
     </AdminPage>
   );
 }

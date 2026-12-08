@@ -52,6 +52,13 @@ final class SuperAdminStoreLicenceController
             ])->values(),
             'addons' => $this->issuer->addonCatalogue(),
             'licences' => $licences->map(fn (StoreLicence $l) => $this->present($l))->values(),
+            // Phase X5b: the newest health report the store's own server sent (with its owner's consent).
+            'report' => ($report = \App\Domain\Standalone\Models\InstallationReport::query()->where('store_id', $store->id)->latest('received_at')->first()) === null ? null : [
+                'received_at' => $report->received_at->toIso8601String(),
+                'release' => $report->release,
+                'overall' => $report->overall_status,
+                ...array_intersect_key($report->payload, array_flip(['licence_status', 'php', 'database', 'backup_age_hours', 'failed_jobs', 'outbox_failed', 'log_errors_24h', 'disk_free_bytes', 'checks'])),
+            ],
         ]]);
     }
 

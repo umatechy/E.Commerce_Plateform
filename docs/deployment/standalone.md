@@ -156,6 +156,31 @@ tasks run with Git for Windows (sh, ssh, scp).
 - `php artisan licence:status` shows what the licence gives and anything that
   does not match (the release, the domain).
 
+## Support access and the health report (Phase X5b)
+
+Set both in the server's `shared/.env` when installing (`server.sh env`), then
+`php artisan config:cache` (update.sh does it too):
+
+| Setting | Value |
+|---|---|
+| `STANDALONE_SUPPORT_EMAIL` | The team's support address for this customer. The owner lets this account in. |
+| `STANDALONE_REPORT_URL` | `https://<platform admin domain>/api/v1/public/installation-reports` |
+
+- **Support access**:
+  1. The owner turns it on in Settings → Licence & support, for 24 hours,
+     3 days or 7 days.
+  2. The first time, an invitation goes to the support address. Accept it and
+     set the account's password and two-step sign-in. After that, the same
+     account is simply made active again.
+  3. It ends by itself, and the team is signed out.
+
+  Never ask the customer for their password.
+- **Health report**: off until the owner agrees on the same page. Then it goes
+  daily at 06:15 UTC, and Super Admin → the store → Licence shows the newest
+  one. It needs a valid licence. If it says "Not sent", the server shows why
+  (`php artisan standalone:health-report --show` prints the report without
+  sending it).
+
 ## Moving a running store
 
 Make a **move** bundle only after the store is closed on the platform (Super

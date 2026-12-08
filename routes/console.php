@@ -89,3 +89,11 @@ Schedule::command('marketing:automations')->hourly()->withoutOverlapping();
 Schedule::command('domains:check-connections')->everyFiveMinutes()->withoutOverlapping()->when($platformOnly);
 // Shared hosting: no worker can run forever, so the scheduler empties the queue (config/hosting.php).
 Schedule::command('queue:work --queue=outbox,default --stop-when-empty --tries=3 --max-time=50 --memory=256')->everyMinute()->withoutOverlapping(5)->runInBackground()->when(fn () => config('hosting.queue_from_scheduler'));
+
+// ADR-006 §3.7 (Phase X5b). A store's own server: support access whose time is
+// up ends; the daily health report, only with the owner's consent (the command
+// checks it). The platform: old health reports are removed.
+$singleOnly = fn (): bool => Edition::isSingleStore();
+Schedule::command('support-access:expire')->everyFiveMinutes()->withoutOverlapping()->when($singleOnly);
+Schedule::command('standalone:health-report')->dailyAt('06:15')->timezone('UTC')->withoutOverlapping()->when($singleOnly);
+Schedule::command('installations:prune-reports')->dailyAt('03:45')->timezone('UTC')->withoutOverlapping()->when($platformOnly);

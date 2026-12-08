@@ -39,12 +39,14 @@ final class StoreDataMap
         'security_events', // Phase B52: security monitoring; removed by its own retention (security:prune)
         'store_bundle_exports', // ADR-006: who exported the store, and when
         'store_licences',       // ADR-006 (X4): the licences sold for the store's own server
+        'support_access_grants', // ADR-006 (X5b): when the owner let the Umar Techy team in
         'store_deletions',
         'store_lifecycle_events',
         'subscriptions',
     ];
 
     public const PURGE = [
+        'installation_reports', 'standalone_installations', // ADR-006 (X5b): health reports and the consent to them
         'affiliate_adjustments', 'affiliate_clicks', 'affiliate_commissions', 'affiliate_payouts', 'affiliate_program_versions', 'affiliate_programs', 'affiliates', 'api_keys', 'api_request_logs', 'app_authorization_codes', 'app_installations', 'attribute_sets', 'attributes', 'badges', 'brands',
         'campaign_recipients', 'campaigns', 'cart_items', 'carts', 'categories', 'category_attributes', 'client_errors',
         'collections', 'content_pages', 'content_translations', 'coupons', 'courier_accounts',

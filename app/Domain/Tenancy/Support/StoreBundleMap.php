@@ -77,8 +77,10 @@ final class StoreBundleMap
         // The marketplace registry lives on the platform (ADR-006 §3.3).
         'app_installations', 'app_authorization_codes',
         // Platform records about the store.
-        'backups', 'store_bundle_exports', 'store_licences', 'store_deletions', 'store_requests', 'store_health_snapshots', 'security_events', 'help_feedback',
+        'backups', 'store_bundle_exports', 'store_licences', 'installation_reports', 'store_deletions', 'store_requests', 'store_health_snapshots', 'security_events', 'help_feedback',
         // Logs, caches and in-flight work, rebuilt by the new installation.
+        // The own server's choices, made there by its owner (Phase X5b).
+        'support_access_grants', 'standalone_installations',
         'api_request_logs', 'client_errors', 'idempotency_keys', 'outbox_events', 'report_exports',
         'notification_delivery_attempts', 'webhook_delivery_attempts', 'payment_webhook_events', 'shipment_webhook_events',
         // Short-lived links whose tokens were sent from the platform.

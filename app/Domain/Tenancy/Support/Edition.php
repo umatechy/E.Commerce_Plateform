@@ -75,6 +75,7 @@ final class Edition
                 'auth/register',        // self sign-up
                 'public/store-requests', // businesses asking Umar Techy for a store
                 'public/tls-allowed',   // certificates on Umar Techy's proxy
+                'public/installation-reports', // Phase X5b: stores' own servers report to the platform
                 'partner',              // Umar Techy partners (resellers)
                 'store/switch',         // one store: nothing to switch to
                 'billing',              // Umar Techy's invoices to the store

@@ -165,6 +165,13 @@ check hosting (`hosting:preflight`), install, update, roll back, check domain
   store content.
 - Backups use the existing backup subsystem (Module 23) with the store's own
   storage settings (D10).
+- Built in X5b (2026-12-08). The owner gives consent in Settings → Licence &
+  support and sees the exact data first. The report also carries the PHP and
+  database versions and the free disk, none of it personal. It is identified
+  by the store's licence, and the platform keeps it 180 days. The support
+  account (D3) is let in by the owner for a set time, as Administrator, takes
+  no seat, and is signed out when the time ends
+  (docs/architecture/standalone-edition.md, X5b).
 
 ### 3.8 The platform side
 

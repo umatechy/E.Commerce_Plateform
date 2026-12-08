@@ -70,6 +70,8 @@ Route::post('/partner/applications', [$partnerJoin, 'apply'])->middleware('throt
 // Phase S2: the shop's proxy asks before it requests a certificate for a customer's domain.
 Route::get('/public/tls-allowed', \App\Domain\Domains\Http\Controllers\TlsAllowedController::class)->middleware('throttle:120,1,tls-allowed');
 Route::post('/public/store-requests', [\App\Domain\Tenancy\Http\Controllers\StoreRequestController::class, 'submit'])->middleware('throttle:3,10,store-request');
+// ADR-006 §3.7 (Phase X5b): health reports from stores' own servers (with their owners' consent); platform only.
+Route::post('/public/installation-reports', [\App\Domain\Standalone\Http\Controllers\InstallationReportController::class, 'store'])->middleware('throttle:30,60,installation-report');
 Route::post('/partner/invitations/lookup', [$partnerJoin, 'invitation'])->middleware('throttle:20,1,partner-invitation');
 Route::post('/partner/invitations/register', [$partnerJoin, 'register'])->middleware('throttle:5,1,partner-register');
 // The second step of a sign-in for accounts with MFA (Module 32 §8 — Phase B29).
@@ -231,6 +233,14 @@ Route::middleware(['auth:sanctum', 'session.track', 'staff.principal', 'required
     $storeLicence = \App\Domain\Licensing\Http\Controllers\StoreLicenceController::class;
     Route::get('/store/licence', [$storeLicence, 'show']);
     Route::post('/store/licence', [$storeLicence, 'store'])->middleware(['step_up', 'throttle:10,10,store-licence-install']);
+    // Phase X5b: support access for the Umar Techy team (D3) and the health report (D9); the owner decides.
+    $standalone = \App\Domain\Standalone\Http\Controllers\StandaloneSettingsController::class;
+    Route::get('/store/support-access', [$standalone, 'support']);
+    Route::post('/store/support-access', [$standalone, 'grantSupport'])->middleware(['step_up', 'throttle:10,10,support-access']);
+    Route::delete('/store/support-access', [$standalone, 'endSupport']);
+    Route::get('/store/health-report', [$standalone, 'healthReport']);
+    Route::put('/store/health-report', [$standalone, 'setHealthReport']);
+    Route::post('/store/health-report/send', [$standalone, 'sendHealthReport'])->middleware('throttle:3,10,health-report-send');
 
     // --- Billing, Invoices & Renewals (Module 29, Phase B23) — the store's own only ---
     Route::get('/billing', [BillingController::class, 'show']);

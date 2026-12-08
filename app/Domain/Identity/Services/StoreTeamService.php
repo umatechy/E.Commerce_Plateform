@@ -45,7 +45,11 @@ final class StoreTeamService
         private readonly RoleGrants $grants,
     ) {}
 
-    public function invite(User $actor, string $email, Role $role): StoreInvitation
+    /**
+     * @param bool $takesSeat false only for the Umar Techy support account the
+     *                        owner lets in on a store's own server (ADR-006 §3.7)
+     */
+    public function invite(User $actor, string $email, Role $role, bool $takesSeat = true): StoreInvitation
     {
         $email = Str::lower(trim($email));
         $this->entitlements->assertSubscriptionActive();
@@ -59,7 +63,9 @@ final class StoreTeamService
         if (StoreInvitation::query()->where('pending_email', $email)->exists()) {
             throw new TeamActionRefusedException('already_invited', 'This person already has an open invitation. Resend it instead.', 'email');
         }
-        $this->assertSeatAvailable();
+        if ($takesSeat) {
+            $this->assertSeatAvailable();
+        }
 
         $token = Str::random(64);
         $invitation = StoreInvitation::query()->create([
@@ -344,14 +350,20 @@ final class StoreTeamService
 
     private function seatsUsed(): int
     {
+        // ADR-006 §3.7: Umar Techy's support account on a store's own server takes no seat.
+        $support = \App\Domain\Tenancy\Support\Edition::isSingleStore() ? Str::lower(trim((string) config('edition.support_email'))) : '';
+
         $members = StoreMembership::query()
             ->whereIn('status', [MembershipStatus::Active, MembershipStatus::Suspended])
             ->where(fn ($q) => $q->whereNull('role_id')->orWhereDoesntHave('role', fn ($r) => $r->where('slug', 'owner')))
+            ->when($support !== '', fn ($q) => $q->whereDoesntHave('user', fn ($u) => $u->where('email', $support)))
             ->count();
 
         // The owner does not take a seat; nor does their open invitation (Phase B44).
         return $members + StoreInvitation::query()->where('status', InvitationStatus::Pending)->where('expires_at', '>', now())
-            ->whereDoesntHave('role', fn ($r) => $r->where('slug', 'owner'))->count();
+            ->whereDoesntHave('role', fn ($r) => $r->where('slug', 'owner'))
+            ->when($support !== '', fn ($q) => $q->where('email', '!=', $support))
+            ->count();
     }
 
     private function assertSeatAvailable(int $additional = 1): void

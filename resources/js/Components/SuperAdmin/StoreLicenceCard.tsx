@@ -14,7 +14,8 @@ import { adminErrorMessage, adminFetch, wasCancelled } from '@/lib/adminApi';
 import { downloadFile } from '@/lib/download';
 import { formatDateTime } from '@/lib/datetime';
 import { FEATURE_LABELS, USAGE_LABELS, labelFor } from '@/lib/labels';
-import { addonText, updatesText, type LicenceAddon } from '@/lib/licence';
+import { addonText, updatesText, type HealthReport, type LicenceAddon } from '@/lib/licence';
+import { ReportSummary } from '@/Components/Standalone/LicenceSupport';
 
 /**
  * ADR-006 §3.5 (Phase X4; decisions D7, D12) — Super Admin → a store →
@@ -35,6 +36,8 @@ type Licences = {
   can_sign: boolean; public_keys: number;
   defaults: { customer: string; package: string | null; domains: string[] };
   packages: Pkg[]; addons: CatalogueItem[]; licences: IssuedLicence[];
+  /** Phase X5b: the installation's newest health report (only when its owner agreed, D9). */
+  report: (Partial<HealthReport> & { received_at: string; overall: string }) | null;
 };
 
 export default function StoreLicenceCard({ storeId }: { storeId: string }) {
@@ -98,6 +101,17 @@ export default function StoreLicenceCard({ storeId }: { storeId: string }) {
               ) : (
                 <p className="text-sm text-slate-600">No licence issued yet. Issue one when the store goes to its own server; send the file with the release.</p>
               )}
+              <section aria-labelledby="installation-report" className="border-t border-slate-200 pt-4">
+                <h3 id="installation-report" className="flex items-center gap-2 text-sm font-semibold text-slate-900"><Icon name="activity" size={16} className="text-teal-600" />Health report from the installation</h3>
+                {data.report ? (
+                  <div className="mt-3 space-y-3">
+                    <p className="text-xs text-slate-500">Received {formatDateTime(data.report.received_at, 'UTC')} (UTC). Sent by the store’s own server, identified by its licence.</p>
+                    <ReportSummary report={data.report} />
+                  </div>
+                ) : (
+                  <p className="mt-1 text-sm text-slate-600">No report yet. The store’s owner turns the daily health report on in Licence &amp; support on their server.</p>
+                )}
+              </section>
             </div>
             {issuing && <IssueDialog base={base} data={data} onClose={() => setIssuing(false)} onIssued={(l) => { setIssuing(false); state.reload(); download(l); }} />}
           </Card>

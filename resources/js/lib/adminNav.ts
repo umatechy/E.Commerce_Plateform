@@ -136,7 +136,7 @@ export const storeNav: NavGroup[] = [
       { href: '/team', label: 'Team', description: 'Invite staff, assign roles, suspend or remove members.', permissions: ['users.view'] },
       { href: '/team/roles', label: 'Roles', description: 'What each role may do.', permissions: ['roles.view'] },
       { href: '/billing', label: 'Package & billing', description: 'Your package, subscription and invoices.', permissions: ['billing.view'], platformEdition: true },
-      { href: '/settings/licence', label: 'Licence', description: 'Your licence from Umar Techy: package, add-ons and domains.', permissions: ['settings.view'], singleEdition: true },
+      { href: '/settings/licence', label: 'Licence & support', description: 'Your licence from Umar Techy, support access for the team and the health report.', permissions: ['settings.view'], singleEdition: true },
       { href: '/backups', label: 'Backups', description: 'Backups of your store data.', permissions: ['backups.view'] },
       { href: '/apps', label: 'Apps', description: 'Connect your store to other services from the marketplace.', permissions: ['developer_platform.view'], platformEdition: true },
       { href: '/settings/developer', label: 'Developer', description: 'API keys and webhooks.', permissions: ['developer_platform.view'] },

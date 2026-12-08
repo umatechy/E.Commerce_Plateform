@@ -12,8 +12,8 @@ phase built, for the team that runs installations.
 | X3 Release ZIP and installer | Done (2026-12-07) |
 | X4 Licence and add-ons | Done (2026-12-07) |
 | X5a Update, roll back, domain and email check, VS Code tasks | Done (2026-12-08) |
-| X5b Health report (with consent), support account | Next |
-| X6 Installations register | — |
+| X5b Health report (with consent), support access | Done (2026-12-08) |
+| X6 Installations register | Next |
 | X7 Speed | — |
 
 ## X1 — single-store mode
@@ -396,7 +396,124 @@ tasks and steps are there, not repeated here).
   - the snapshot is not used twice;
   - `server.sh status` and `domains:check-dns`.
 
-### Next (X5b)
+## X5b — support access and the health report
 
-- The health report to Umar Techy, only with the customer's consent (D9).
-- The support account the customer switches on and off (D3).
+ADR-006 §3.7 and decisions D3 and D9. Both live on the store's own server, in
+Settings → **Licence & support**, and the decisions are the **owner's**:
+someone with `settings.view` sees the state, and only the owner changes it.
+On the platform the screens and API answer 404 (`not_in_this_edition`).
+
+### Support access (D3)
+
+- The team's address comes from `STANDALONE_SUPPORT_EMAIL` in the server's
+  .env, set by the team. Without it the switch is off and says why.
+- Turning it on (owner, step-up) creates a `support_access_grants` row for 24
+  hours, 3 days or 7 days (`SupportAccess::DURATIONS`). The team gets the
+  **Administrator** role, never Owner:
+  - first time: an invitation through the normal team flow
+    (`StoreTeamService::invite(..., takesSeat: false)`);
+  - later: its suspended membership is made active again.
+- Turning it on while it is on makes it longer, counted from now. It does not
+  add a second grant.
+- The support account takes **no seat**. `seatsUsed()` leaves out that
+  address in single mode, for members and open invitations.
+- Access ends when the owner turns it off, or when the time runs out
+  (`support-access:expire` runs every 5 minutes). When it ends, the membership is suspended, an open invitation is revoked,
+  and every session of the account is revoked (`UserSessions::revokeAll`).
+- Audit events:
+  - `store.support_access_granted`, `store.support_access_extended`;
+  - `store.support_access_ended`, `store.support_access_expired`.
+
+  The team's own actions are logged under its own account.
+- The card shows:
+  - the end time;
+  - whether the account is ready or invited;
+  - when the team was last in the admin (its newest session);
+  - the last five grants.
+
+### Health report (D9)
+
+- Off until the owner agrees. The consent is kept in `standalone_installations`
+  (who changed it, when), not in the settings registry, because anyone with
+  `settings.manage` may change registry keys. Audit events:
+  `store.health_report_agreed` and `store.health_report_stopped`.
+- `HealthReporter::build()` gathers the following:
+
+  | Kind | Fields |
+  |---|---|
+  | Release | release and commit |
+  | Software | PHP and database versions |
+  | Licence | licence id and its state |
+  | Health | the overall result and each check's result (Module 24 `HealthCheckRunner`) |
+  | Backups | last verified backup and its age |
+  | Queues | failed jobs, waiting and failed outbox messages |
+  | Errors | errors in the log over 24 hours |
+  | Disk | free disk |
+
+  It has no names, emails, addresses, domains, customers, orders or store
+  content. A test checks the owner's and staff's emails, the store name and
+  the domain are not in it.
+- The owner sees the exact data before agreeing ("What is sent").
+- `standalone:health-report` runs daily at 06:15 UTC. "Send now" is throttled
+  to 3 in 10 minutes. It sends only when all of these hold:
+  - the owner agreed;
+  - `STANDALONE_REPORT_URL` is an https address;
+  - the licence is valid.
+
+  It POSTs `{licence, report}` and records the result (sent or failed, with
+  the error) on the server.
+- **Platform**: `POST /api/v1/public/installation-reports`:
+  - no session; throttled to 30 a minute; body at most 32 KB;
+  - platform only: a store's own server answers 404.
+
+  The licence is checked with the platform's own public keys and must be for
+  `report.store_id`, and that store must exist on the platform. Only the known
+  fields are kept (`installation_reports`); unknown keys and malformed check
+  names are dropped. A licence is not secret, so a report is the
+  installation's own word. It is shown as such, and nothing acts on it by
+  itself.
+- Super Admin → the store → Licence shows the newest report.
+  `installations:prune-reports` (daily, platform) keeps 180 days.
+
+### Data
+
+- New tables: `support_access_grants`, `standalone_installations`,
+  `installation_reports`.
+- They are never in a store bundle (`StoreBundleMap::EXCLUDED`). A moved
+  store starts with no grants and no consent.
+- Closing a store keeps the grants, as part of the access record
+  (`StoreDataMap` RETAIN). It removes the consent and the reports (PURGE).
+
+### Tests
+
+`tests/Feature/Standalone/SupportAndHealthReportTest.php`:
+
+- support access:
+  - on, off, on again, longer;
+  - owner only;
+  - invitation, then reactivation;
+  - expiry signs the team out;
+  - no seat;
+  - a server without the address;
+  - the platform answers 404.
+- the health report:
+  - nothing is sent without consent;
+  - the preview has no personal data;
+  - sent with consent, and a failure is recorded;
+  - building on a fresh server.
+- the platform side:
+  - a report is accepted with a valid licence;
+  - a changed licence, another store's id and a bad status are refused;
+  - only known fields are kept;
+  - Super Admin sees the newest report;
+  - pruning;
+  - a store's own server answers 404.
+
+`resources/js/test/licenceSupport.test.tsx` covers both cards and the Super
+Admin view. `StepUpTest` covers `POST /store/support-access`.
+
+### Next (X6)
+
+The Installations register on the platform: customer, domain, hosting,
+version, licence, last update, last health report (an alert when a report
+says critical, or none arrives), and the fees.
