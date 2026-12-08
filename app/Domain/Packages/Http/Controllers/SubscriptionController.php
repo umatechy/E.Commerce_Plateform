@@ -42,8 +42,10 @@ final class SubscriptionController
         $subscription = $store->currentSubscription()->withoutTenantScope()->with('package.entitlements')->firstOrFail();
 
         $overview = [];
+        // ADR-006 §3.5 (Phase X4): on a store's own installation, the licence's package.
+        $package = app(\App\Domain\Licensing\Services\LicensedEntitlements::class)->current($store->id)['package'] ?? $subscription->package;
 
-        foreach ($subscription->package->entitlements as $entitlement) {
+        foreach ($package->entitlements as $entitlement) {
             if ($entitlement->type !== EntitlementType::UsageLimit) {
                 continue;
             }

@@ -44,6 +44,9 @@ final class HandleInertiaRequests extends Middleware
                 'timezone' => app(StoreClock::class)->timezoneName(),
                 // ADR-006: "platform" or "single" — the screen leaves out what this edition does not have.
                 'edition' => \App\Domain\Tenancy\Support\Edition::mode(),
+                // ADR-006 §3.5 (Phase X4): on a store's own server, why its licence is not valid
+                // (the admin shows a warning; the shop keeps running). Null when valid, and on the platform.
+                'licence_problem' => $user !== null && $activeStoreId !== null ? $this->licenceProblem() : null,
                 // True while EnsureRequiredMfa keeps this user out of the Store
                 // Admin: a Store Owner who has not turned on two-step sign-in.
                 // The layout uses it to say so, instead of letting every link
@@ -59,6 +62,14 @@ final class HandleInertiaRequests extends Middleware
                 'help_unseen_release' => $user === null ? null : $this->unseenRelease($user->help_seen_release),
             ],
         ];
+    }
+
+    /** @return array{code: string, message: string}|null */
+    private function licenceProblem(): ?array
+    {
+        $check = app(\App\Domain\Licensing\Services\InstalledLicence::class)->check();
+
+        return $check === null || $check->valid ? null : ['code' => $check->code, 'message' => $check->message];
     }
 
     private function unseenRelease(?string $seen): ?string

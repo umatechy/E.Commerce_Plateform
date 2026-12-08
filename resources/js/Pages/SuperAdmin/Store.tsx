@@ -14,6 +14,7 @@ import { formatDate } from '@/lib/datetime';
 import { STAGE_LABEL, STAGE_TONE } from '@/lib/stores';
 import StoreLifecycleCard from '@/Components/SuperAdmin/StoreLifecycleCard';
 import StoreBundleCard from '@/Components/SuperAdmin/StoreBundleCard';
+import StoreLicenceCard from '@/Components/SuperAdmin/StoreLicenceCard';
 import { useAccess } from '@/lib/access';
 
 /** Phase B44: a new owner invitation (the old link stops working). */
@@ -235,6 +236,7 @@ export default function Store({ storeId }: { storeId: string }) {
 
         {/* ADR-006 (Phase X2): the store's bundle for its own server. */}
         {live && <StoreBundleCard storeId={storeId} />}
+        {live && <StoreLicenceCard storeId={storeId} />}
 
         <QueryState state={detail} lines={2}>
           {({ data }) => (

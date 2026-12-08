@@ -23,6 +23,8 @@ export type NavItem = {
   ownerOnly?: boolean;
   /** ADR-006: the page exists only in the SaaS (Umar Techy billing, the marketplace), not in a store's own installation. */
   platformEdition?: boolean;
+  /** ADR-006 (Phase X4): the page exists only in a store's own installation (its licence). */
+  singleEdition?: boolean;
 };
 
 /**
@@ -134,6 +136,7 @@ export const storeNav: NavGroup[] = [
       { href: '/team', label: 'Team', description: 'Invite staff, assign roles, suspend or remove members.', permissions: ['users.view'] },
       { href: '/team/roles', label: 'Roles', description: 'What each role may do.', permissions: ['roles.view'] },
       { href: '/billing', label: 'Package & billing', description: 'Your package, subscription and invoices.', permissions: ['billing.view'], platformEdition: true },
+      { href: '/settings/licence', label: 'Licence', description: 'Your licence from Umar Techy: package, add-ons and domains.', permissions: ['settings.view'], singleEdition: true },
       { href: '/backups', label: 'Backups', description: 'Backups of your store data.', permissions: ['backups.view'] },
       { href: '/apps', label: 'Apps', description: 'Connect your store to other services from the marketplace.', permissions: ['developer_platform.view'], platformEdition: true },
       { href: '/settings/developer', label: 'Developer', description: 'API keys and webhooks.', permissions: ['developer_platform.view'] },
@@ -247,7 +250,7 @@ export function navigationFor(access: Access, store: NavGroup[] = storeNav): Res
   if (access.hasStore) {
     for (const group of store) {
       const items = group.items
-        .filter((item) => !(item.platformEdition && access.singleStore))
+        .filter((item) => !(item.platformEdition && access.singleStore) && !(item.singleEdition && !access.singleStore))
         .filter((item) => (item.ownerOnly ? access.isOwner : item.permissions === undefined || access.can(item.permissions)))
         .map((item) => resolve(item, access));
       if (items.length > 0) groups.push({ label: group.label, platform: false, icon: group.icon, tone: group.tone, hub: group.hub, items });
@@ -312,7 +315,7 @@ export const NAV_ICONS: Record<string, IconName> = {
   '/storefront/theme': 'palette', '/content/pages': 'file', '/content/seo': 'search', '/content/redirects': 'link', '/domains': 'globe', '/storefront/app': 'phone', '/shipping': 'truck',
   '/reports': 'chart', '/analytics': 'activity', '/store-health': 'activity',
   '/team': 'users', '/team/roles': 'key', '/billing': 'receipt', '/settings': 'settings', '/settings/general': 'store', '/settings/payments': 'wallet', '/settings/tax': 'percent', '/settings/audit-log': 'clock',
-  '/apps': 'puzzle', '/settings/developer': 'code', '/backups': 'database', '/settings/close-store': 'lock', '/support': 'lifebuoy',
+  '/apps': 'puzzle', '/settings/developer': 'code', '/backups': 'database', '/settings/close-store': 'lock', '/settings/licence': 'shieldCheck', '/support': 'lifebuoy',
   '/partner': 'handshake', '/security': 'shieldCheck',
   '/super-admin': 'grid', '/super-admin/stores': 'store', '/super-admin/store-requests': 'chat', '/super-admin/users': 'users', '/super-admin/packages': 'box', '/super-admin/billing': 'receipt',
   '/super-admin/payments': 'wallet', '/super-admin/messaging': 'bell', '/super-admin/security': 'shield', '/super-admin/monitoring': 'activity', '/super-admin/audit-log': 'clock',

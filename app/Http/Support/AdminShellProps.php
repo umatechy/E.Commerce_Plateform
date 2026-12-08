@@ -65,6 +65,12 @@ final class AdminShellProps
     /** @return array{features: array<string, bool>, package: array{code: string, name: string}|null} */
     private function package(?int $storeId): array
     {
+        // ADR-006 §3.5 (Phase X4): a store's own installation shows what its licence gives.
+        $licensed = app(\App\Domain\Licensing\Services\LicensedEntitlements::class)->current($storeId);
+        if ($licensed !== null) {
+            return ['features' => $licensed['features'], 'package' => ['code' => $licensed['package']->code, 'name' => $licensed['package']->name]];
+        }
+
         $subscription = $storeId === null
             ? null
             : Store::query()->withoutGlobalScopes()->find($storeId)?->currentSubscription()->withoutTenantScope()->with('package.entitlements')->first();

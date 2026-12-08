@@ -140,6 +140,7 @@ final class StepUpTest extends TestCase
             // Phase B51: closing and reopening a store (the Owner, the store's name typed in full).
             'POST api/v1/store-lifecycle/close',
             'POST api/v1/store-lifecycle/reopen',
+            'POST api/v1/store/licence', // Phase X4: a new licence on a store's own server
             // Phase B47: credit notes and their approval, payment notices.
             'POST api/v1/super-admin/billing/credit-notes/{creditNote}/approve',
             'POST api/v1/super-admin/billing/credit-notes/{creditNote}/reject',
@@ -170,6 +171,7 @@ final class StepUpTest extends TestCase
             // Phase B44: creating a store for a customer, and inviting its owner.
             'POST api/v1/super-admin/stores',
             'POST api/v1/super-admin/stores/{store}/bundles',
+            'POST api/v1/super-admin/stores/{store}/licences', // Phase X4: issuing a store's licence
             // Phase B51: a store's life — suspend, close, archive, restore, permanent deletion.
             'POST api/v1/super-admin/stores/{store}/lifecycle/archive',
             'POST api/v1/super-admin/stores/{store}/lifecycle/close',

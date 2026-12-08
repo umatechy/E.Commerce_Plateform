@@ -16,6 +16,7 @@ customer's folder is edited code.
 | `install.sh`, `env.standalone.example` | Written beside the ZIP by the same script | No |
 | `store-<id>-<slug>-<new|move>-<date>.utbundle` | Super Admin → the store → **Its own server** → Make the bundle | Encrypted |
 | The bundle key (43 characters) | Shown **once** when the bundle is made | **Yes** — keep it in the team's password manager, never beside the file |
+| `licence-store-<id>-<licence id>.json` | Super Admin → the store → **Licence** → Sign and download (or `php artisan licence:issue`) | No (signed, not secret) |
 | `.env` | Made from `env.standalone.example` on the server | **Yes** — never in Git |
 
 ## The server
@@ -47,8 +48,12 @@ customer's folder is edited code.
 3. Run, and type the bundle key when asked (it is not shown):
 
    ```
-   sh install.sh umartechy-shop-<version>.zip store-<id>-….utbundle
+   sh install.sh umartechy-shop-<version>.zip store-<id>-….utbundle licence-store-<id>-….json
    ```
+
+   The licence file is optional here: without it the shop runs on the package
+   it came with, and the admin shows a warning until the licence is in place
+   (`php artisan licence:install <file>` or Settings → Licence).
 
    It checks the PHP version and extensions and the ZIP's checksum, unpacks
    the release into `~/shop/releases/<version>`, links the shared `.env` and
@@ -76,6 +81,18 @@ customer's folder is edited code.
 
 A second run on an installed server is refused: new releases go through the
 update script (Phase X5).
+
+## The licence
+
+- Once, before the first licence: the owner runs `php artisan licence:keygen`
+  on the platform server (see docs/architecture/standalone-edition.md, X4).
+  A release built before the public key was added cannot check licences.
+- A new add-on or package for a customer is a **new licence file**: issue it in
+  Super Admin, then `php artisan licence:install <file>` on their server (or
+  the customer chooses it in Settings → Licence). Nothing else changes; the
+  store's data stays.
+- `php artisan licence:status` shows what the licence gives and anything that
+  does not match (the release, the domain).
 
 ## Moving a running store
 

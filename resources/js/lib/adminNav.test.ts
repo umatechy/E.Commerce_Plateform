@@ -63,6 +63,9 @@ describe('navigation', () => {
     expect(accessFrom(auth()).singleStore).toBe(false);
     // The SaaS keeps them.
     expect(hrefs(auth({ is_owner: true, edition: 'platform' }))).toEqual(expect.arrayContaining(['/billing', '/apps']));
+    // Phase X4: the licence page is the other way round — only on a store's own server.
+    expect(single).toContain('/settings/licence');
+    expect(hrefs(auth({ is_owner: true, edition: 'platform' }))).not.toContain('/settings/licence');
   });
 
   it('keeps the platform section apart and only for platform staff', () => {

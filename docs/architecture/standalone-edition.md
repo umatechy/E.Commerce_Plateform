@@ -10,8 +10,8 @@ phase built, for the team that runs installations.
 | X1 Single-store mode | Done (2026-12-06) |
 | X2 Store bundle | Done (2026-12-06) |
 | X3 Release ZIP and installer | Done (2026-12-07) |
-| X4 Licence and add-ons | Next |
-| X5 Deploy, update, roll back from VS Code; health report | — |
+| X4 Licence and add-ons | Done (2026-12-07) |
+| X5 Deploy, update, roll back from VS Code; health report | Next |
 | X6 Installations register | — |
 | X7 Speed | — |
 
@@ -85,8 +85,8 @@ API works; the admin host opens on sign-in; schedules; the checklist) and
 
 ### Left for later phases
 
-- Entitlements still come from the store's subscription row; X4 makes the
-  licence their source in `single`.
+- Entitlements came from the store's subscription row; since X4 a valid
+  licence decides them in `single` (see X4).
 - Platform staff cannot sign in to a standalone admin's platform pages (they do
   not exist); the support account the customer switches on (decision D3) comes
   with X5.
@@ -232,4 +232,103 @@ store).
 
 - Updating and rolling back a live store, and the VS Code tasks that call
   these scripts (X5).
-- Entitlements from a signed licence instead of the subscription row (X4).
+- ~~Entitlements from a signed licence instead of the subscription row~~ (done in X4).
+
+## X4 — licence and add-ons
+
+Decisions D5, D7 and D12; ADR-006 §3.5 (with its "As built" notes).
+
+### The keys
+
+The owner runs `php artisan licence:keygen` once on the **platform** server. It
+prints two lines and writes nothing:
+
+- `LICENCE_SIGNING_KEY=…` goes in the platform's `.env` only: never in Git, a
+  release or a chat. Keep a copy with the platform's other secrets.
+- `'<key id>' => '<public key>'` goes in `config/licence.php` under
+  `public_keys`, is committed and released.
+
+No key is in the code until the owner adds one. Until then every installation
+says its licence "cannot be checked yet" (code `no_public_key`), and Super
+Admin says so too. To replace a key: `licence:keygen --force`, sign with the
+new key, keep the old public key listed until every licence has been reissued.
+
+### The file
+
+```json
+{ "licence": { "format": 1, "licence_id": "<ULID>", "customer": "…", "store_id": 12,
+               "store_name": "…", "domains": ["alitraders.pk"], "package": "business",
+               "addons": [{ "key": "loyalty.points", "value": true }, { "key": "max_products", "value": 5000 }],
+               "updates_until": null, "issued_at": "2026-12-07T10:00:00Z" },
+  "key_id": "<16 hex>", "signature": "<base64 Ed25519>" }
+```
+
+The signature covers the `licence` object as canonical JSON: keys sorted, no
+escaped slashes or Unicode (`Licence::canonical`). It holds no secret and no
+personal data.
+
+### Issuing (platform)
+
+- Super Admin → the store → **Licence**: package, extra features, higher
+  limits, domains, optional "updates until". It shows what the package
+  already gives: a feature it has cannot be ticked, and a limit it does not
+  set (no limit) cannot be raised. **Sign and download** asks for step-up,
+  keeps the signed file in `store_licences` (so it can be downloaded again)
+  and writes `super_admin.store.licence_issued` to the audit log. Reading
+  needs the `view` capability; issuing and downloading need `stores`.
+- The same from the command line, for the team's tasks:
+  `php artisan licence:issue <store> --package=business --addon=loyalty.points --addon=max_products=5000 --domain=alitraders.pk --out=licence.json`.
+- `LicenceIssuer` refuses a package that does not exist, an add-on that is not
+  an entitlement (or a feature not built yet), a number for a feature, a
+  limit below 1, a key listed twice, a host name that is not one, and more
+  than 10 domains.
+
+### Checking (the store's own server)
+
+- `InstalledLicence` reads `config('licence.path')`
+  (`storage/app/private/licence.json`). It checks the signature against the
+  public keys in the code, then that the store ID is this installation's.
+  The answer is kept until the file changes. There is no call home.
+- With a valid licence, `EntitlementService` (and the admin's menu, and the
+  usage page) use the licence's package with its add-ons
+  (`LicensedEntitlements`):
+  - a feature add-on turns the feature on;
+  - a limit add-on raises the package's limit and never lowers it;
+    `unlimited` removes it;
+  - a limit the package does not set stays unlimited.
+- Without a valid licence (missing, changed by hand, another store's, a key
+  this release does not know) the store keeps the package it came with. The
+  admin shows a warning on every page. **The shop never closes because of the
+  licence.**
+- Putting a licence in place: `sh install.sh <zip> <bundle> licence.json`
+  on the first install, `php artisan licence:install <file>`, or the admin's
+  **Settings → Licence** (owner or `settings.manage`, step-up). An invalid
+  file is refused and the licence already there stays.
+- `php artisan licence:status` (`--json` for scripts) shows the licence and
+  exits 1 when it is not valid. The X5 update task reads it. It warns when
+  the release is newer than "updates until", or the shop's address is not one
+  of the licence's domains. Neither warning makes the licence invalid.
+
+### What a licence is not
+
+PHP is readable source, so a determined customer can change the code that
+checks the licence. The licence stops casual misuse. The contract (D5) and
+the team's updates (D6) do the rest. Public keys are read only from the code,
+never from `.env`, so a customer cannot list their own key and sign their own
+licence.
+
+### Tests
+
+- `tests/Feature/Licensing/LicenceTest.php`:
+  - signing and checking, including a changed file, an unknown key, no key
+    and another store's licence;
+  - canonical JSON, and "updates until";
+  - the issuer's refusals;
+  - entitlements from the licence, with add-ons that raise and never lower;
+  - the platform ignores licence files;
+  - the four commands;
+  - the Super Admin API with roles, the audit log and the key never stored;
+  - the store's Settings → Licence API, the admin menu and the warning.
+- `resources/js/test/storeLicence.test.tsx`: the issue dialog sends only what
+  the package does not already give, then downloads the file.
+- `resources/js/lib/adminNav.test.ts`: the Licence page exists only in `single`.

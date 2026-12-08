@@ -227,6 +227,11 @@ Route::middleware(['auth:sanctum', 'session.track', 'staff.principal', 'required
     Route::post('/store-lifecycle/reopen', [$closure, 'reopen'])->middleware(['step_up', 'throttle:5,10,store-reopen']);
     Route::get('/store-lifecycle/export/{dataset}', [$closure, 'export'])->where('dataset', '[a-z-]{3,20}')->middleware('throttle:20,10,store-data-export');
 
+    // --- ADR-006 §3.5 (Phase X4): Settings → Licence, on a store's own server only ---
+    $storeLicence = \App\Domain\Licensing\Http\Controllers\StoreLicenceController::class;
+    Route::get('/store/licence', [$storeLicence, 'show']);
+    Route::post('/store/licence', [$storeLicence, 'store'])->middleware(['step_up', 'throttle:10,10,store-licence-install']);
+
     // --- Billing, Invoices & Renewals (Module 29, Phase B23) — the store's own only ---
     Route::get('/billing', [BillingController::class, 'show']);
     Route::get('/billing/invoices', [BillingController::class, 'invoices']);
@@ -813,6 +818,12 @@ Route::middleware(['auth:sanctum', 'session.track', 'staff.principal', 'required
             Route::post('/stores/{store}/bundles', [$bundles, 'store'])->middleware(['step_up', 'throttle:5,10,store-bundle']);
             Route::get('/stores/{store}/bundles/{export}/download', [$bundles, 'download'])->where('export', '[0-9A-Za-z]{26}')->middleware('throttle:10,10,store-bundle-download');
             Route::delete('/stores/{store}/bundles/{export}', [$bundles, 'destroy'])->where('export', '[0-9A-Za-z]{26}')->middleware('step_up');
+
+            // ADR-006 §3.5 (Phase X4): the store's licence for its own server.
+            $licences = \App\Domain\SuperAdmin\Http\Controllers\SuperAdminStoreLicenceController::class;
+            Route::get('/stores/{store}/licences', [$licences, 'show']);
+            Route::post('/stores/{store}/licences', [$licences, 'store'])->middleware(['step_up', 'throttle:10,10,store-licence']);
+            Route::get('/stores/{store}/licences/{licence}/download', [$licences, 'download'])->where('licence', '[0-9A-Za-z]{26}')->middleware('throttle:20,10,store-licence-download');
 
             // Module 19 §31 "Super Admin Domain Management" (Phase B14).
             Route::get('/stores/{store}/domains', [SuperAdminDomainController::class, 'index']);

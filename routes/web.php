@@ -165,6 +165,12 @@ Route::middleware(['auth', 'required.mfa'])->group(function () {
     ] as $uri => $page) {
         Route::get($uri, fn () => Inertia::render($page));
     }
+    // ADR-006 §3.5 (Phase X4): the licence page exists only on a store's own server.
+    Route::get('/settings/licence', function () {
+        abort_unless(\App\Domain\Tenancy\Support\Edition::isSingleStore(), 404);
+
+        return Inertia::render('Settings/Licence');
+    });
     // 'new' is registered before the id; ids are the public ULIDs the API returns.
     Route::get('/products/new', fn () => Inertia::render('Catalog/ProductEdit', ['productId' => null]));
     Route::get('/products/{product}', fn (string $product) => Inertia::render('Catalog/ProductEdit', ['productId' => $product]))->where('product', '[0-9A-Za-z]{26}');

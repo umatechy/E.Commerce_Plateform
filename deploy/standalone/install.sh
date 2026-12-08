@@ -1,8 +1,11 @@
 #!/bin/sh
 # ADR-006 (Phase X3) — on the store's own server: the FIRST install.
 #
-#   sh install.sh umartechy-shop-<version>.zip store-<id>-<slug>-<mode>-<date>.utbundle
+#   sh install.sh umartechy-shop-<version>.zip store-<id>-<slug>-<mode>-<date>.utbundle [licence.json]
 #
+# The licence file (Phase X4) may be given now or later (php artisan
+# licence:install <file>, or the admin's Settings → Licence). Without a valid
+# licence the shop still runs; the admin shows a warning.
 # Before: ~/shop/shared/.env from env.standalone.example (PLATFORM_MODE=single,
 # the store's ID, an EMPTY database, APP_KEY), and the web server's document
 # root for both the shop domain and the admin address set to ~/shop/current/public.
@@ -12,11 +15,16 @@
 set -eu
 SHOP="${SHOP:-$HOME/shop}"
 PHP_BIN="${PHP_BIN:-$(cat "$SHOP/shared/php-bin" 2>/dev/null || echo php)}"
-[ $# -eq 2 ] || { echo "Usage: sh install.sh <release.zip> <store.utbundle>"; exit 1; }
+[ $# -eq 2 ] || [ $# -eq 3 ] || { echo "Usage: sh install.sh <release.zip> <store.utbundle> [licence.json]"; exit 1; }
 ZIP="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 BUNDLE="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
 [ -f "$ZIP" ] || { echo "No release at $ZIP."; exit 1; }
 [ -f "$BUNDLE" ] || { echo "No store bundle at $BUNDLE."; exit 1; }
+LICENCE=""
+if [ $# -eq 3 ]; then
+  LICENCE="$(cd "$(dirname "$3")" && pwd)/$(basename "$3")"
+  [ -f "$LICENCE" ] || { echo "No licence file at $LICENCE."; exit 1; }
+fi
 [ -f "$SHOP/shared/.env" ] || { echo "$SHOP/shared/.env is missing: copy env.standalone.example there and fill it in."; exit 1; }
 [ ! -e "$SHOP/current" ] || { echo "A release is already live at $SHOP/current: this server is installed. Use the update script."; exit 1; }
 
@@ -49,6 +57,10 @@ ln -s "$SHOP/shared/storage/app/public" "$RELEASE/public/storage"
 
 cd "$RELEASE"
 "$PHP_BIN" artisan store:install "$BUNDLE" ${SKIP_PREFLIGHT:+--skip-preflight}
+if [ -n "$LICENCE" ]; then
+  # Not a reason to stop: the shop runs without it, and the admin says what is wrong.
+  "$PHP_BIN" artisan licence:install "$LICENCE" || echo "WARNING: the licence was not installed (see above). Install it later: php artisan licence:install <file>."
+fi
 "$PHP_BIN" artisan config:cache
 "$PHP_BIN" artisan route:cache
 "$PHP_BIN" artisan view:cache

@@ -686,6 +686,7 @@ export default function AuthenticatedLayout({ children }: PropsWithChildren) {
         )}
 
         {!locked && <StoreStateBanner auth={auth} isOwner={access.isOwner} />}
+        {!locked && auth.licence_problem && <LicenceBanner problem={auth.licence_problem} canOpen={access.can(['settings.view']) || access.isOwner} />}
 
         <main id="main" className={`mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 ${tabBar ? 'pb-28 lg:pb-8' : ''}`}>
           {/* Each page eases in (keyed by the address, so it runs on every visit). */}
@@ -728,6 +729,23 @@ export default function AuthenticatedLayout({ children }: PropsWithChildren) {
         search={{ orders: access.hasStore && access.can('orders.view'), products: access.hasStore && access.can('products.view'), customers: access.hasStore && access.can('customers.view') }}
       />
       {auth.user && <StepUpDialog mfaEnabled={auth.user.mfa_enabled === true} />}
+    </div>
+  );
+}
+
+/**
+ * ADR-006 §3.5 (Phase X4): on a store's own server, a missing or invalid
+ * licence. Only a warning: the shop keeps running and keeps its package.
+ */
+function LicenceBanner({ problem, canOpen }: { problem: { code: string; message: string }; canOpen: boolean }) {
+  const t = useAdminT();
+
+  return (
+    <div role="status" className="border-b border-amber-300 bg-amber-50 text-amber-900">
+      <p className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm">
+        <span><strong>{problem.code === 'missing' ? t('No licence yet.') : t('The licence is not valid.')}</strong> {t(problem.message)} {t('The shop keeps running.')}</span>
+        {canOpen && <Link href="/settings/licence" className="font-semibold underline">{t('Open Licence')}</Link>}
+      </p>
     </div>
   );
 }

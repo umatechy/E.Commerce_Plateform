@@ -38,6 +38,7 @@ final class StoreDataMap
         'reseller_stores',      // Phase B58: which reseller brought the store, and on what terms
         'security_events', // Phase B52: security monitoring; removed by its own retention (security:prune)
         'store_bundle_exports', // ADR-006: who exported the store, and when
+        'store_licences',       // ADR-006 (X4): the licences sold for the store's own server
         'store_deletions',
         'store_lifecycle_events',
         'subscriptions',

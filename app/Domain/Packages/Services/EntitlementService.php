@@ -212,6 +212,17 @@ final class EntitlementService
             "tenant:{$storeId}:entitlement:{$key}",
             now()->addMinutes(5),
             function () use ($key): ?array {
+                // ADR-006 §3.5 (Phase X4): a store's own installation with a
+                // valid licence has the licence's package and add-ons. Without
+                // one (or on the platform) the subscription's package decides.
+                if (\App\Domain\Tenancy\Support\Edition::isSingleStore()) {
+                    $licensed = app(\App\Domain\Licensing\Services\InstalledLicence::class)->valid()?->licence;
+                    $entitlements = app(\App\Domain\Licensing\Services\LicensedEntitlements::class);
+                    if ($licensed !== null && $licensed->storeId === $this->context->storeId() && $entitlements->knowsPackage($licensed)) {
+                        return $entitlements->entitlementFor($licensed, $key);
+                    }
+                }
+
                 $row = $this->currentSubscription()
                     ?->package
                     ?->entitlements

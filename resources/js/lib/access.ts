@@ -31,6 +31,8 @@ export type AuthProps = {
   is_reseller?: boolean;
   /** ADR-006: the SaaS ("platform") or a store's own installation ("single"). */
   edition?: 'platform' | 'single';
+  /** ADR-006 (Phase X4): on a store's own server, why its licence is not valid; null when it is. */
+  licence_problem?: { code: string; message: string } | null;
 };
 
 export type Access = {

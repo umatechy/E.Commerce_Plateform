@@ -124,6 +124,25 @@ the code. Fields: licence ID, customer, store ID, domain(s), package, add-ons,
   the update channel do the rest. No code obfuscation (it breaks on shared
   hosting).
 
+As built (Phase X4, 2026-12-07):
+
+- "Updates up to" is optional and normally empty. Under D7 bug and security
+  fixes are free and features come as add-ons (D12), so a licence does not
+  need to end its updates. It can still name a release line (e.g. `1.4`)
+  when a contract says so; `licence:status` then warns about a newer release.
+- The check runs when the licence is used (entitlements, the admin warning,
+  `licence:status`), not on a timer. The result is kept until the file
+  changes. No call home.
+- An add-on raises a limit and never lowers one. A limit the package does not
+  set means no limit, so an add-on cannot lower it either.
+- When the licence names a package the release does not have, the store
+  keeps the package it came with (its subscription row).
+- "Blocks updates" is done by the update task (X5): it reads
+  `php artisan licence:status` (exit 1 when the licence is not valid).
+- Public keys come only from the code (`config/licence.php`), never from
+  `.env`. Otherwise a customer could add their own key and sign their own
+  licence.
+
 ### 3.6 Deploying and updating
 
 Per customer, a folder with VS Code tasks that call scripts in the release:
