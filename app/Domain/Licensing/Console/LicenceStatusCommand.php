@@ -17,7 +17,9 @@ use Illuminate\Console\Command;
  */
 final class LicenceStatusCommand extends Command
 {
-    protected $signature = 'licence:status {--json : As JSON, for scripts}';
+    protected $signature = 'licence:status
+        {--json : As JSON, for scripts}
+        {--for-update : For update.sh: also exit 1 when this release is newer than the updates of the licence}';
 
     protected $description = 'Show the licence of this store\'s own server (Standalone Edition)';
 
@@ -29,10 +31,12 @@ final class LicenceStatusCommand extends Command
 
             return self::SUCCESS;
         }
+        $releaseRefused = $check->valid && $check->licence !== null && $this->option('for-update')
+            && ! $check->licence->allowsRelease(is_string($release = config('edition.release')) ? $release : null);
         if ($this->option('json')) {
             $this->line((string) json_encode([...$check->toArray(), 'warnings' => $check->licence ? self::warnings($check->licence) : []], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 
-            return $check->valid ? self::SUCCESS : self::FAILURE;
+            return $check->valid && ! $releaseRefused ? self::SUCCESS : self::FAILURE;
         }
         if (! $check->valid) {
             $this->error($check->message);
@@ -55,6 +59,11 @@ final class LicenceStatusCommand extends Command
         ]);
         foreach (self::warnings($licence) as $warning) {
             $this->warn($warning);
+        }
+        if ($releaseRefused) {
+            $this->error('Update stopped: the licence does not cover this release.');
+
+            return self::FAILURE;
         }
 
         return self::SUCCESS;

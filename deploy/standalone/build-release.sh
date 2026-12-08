@@ -46,5 +46,5 @@ printf '%s\n' "$SHA" > "$TMP/RELEASE_COMMIT"
 "$PHP" deploy/standalone/release-zip.php pack "$TMP" "$OUT"
 (cd "$OUT_DIR" && sha256sum "$(basename "$OUT")" > "$(basename "$OUT").sha256")
 # What the team puts beside the ZIP in the customer's folder.
-cp deploy/standalone/install.sh deploy/standalone/env.standalone.example "$OUT_DIR/"
+cp deploy/standalone/install.sh deploy/standalone/update.sh deploy/standalone/env.standalone.example "$OUT_DIR/"
 echo "$OUT"

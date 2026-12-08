@@ -101,4 +101,46 @@ echo "PASS platform surfaces are not there"
 if STORE_BUNDLE_KEY="$KEY" SHOP="$SHOP" sh "$WORK/release/install.sh" "$ZIP" "$BUNDLE" > "$WORK/again.log" 2>&1; then fail "a second install was not refused"; fi
 grep -q 'already live' "$WORK/again.log" || { cat "$WORK/again.log"; fail "second install refused for the wrong reason"; }
 echo "PASS a second install is refused"
-echo "X3 install test passed."
+
+echo "== 5. Update and roll back (Phase X5)"
+kill $SERVER 2>/dev/null || true
+trap - EXIT
+FIRST="$(basename "$(cd "$SHOP/current" && pwd -P)")"
+NEXT_ZIP="${ZIP%.zip}-next.zip"
+cp "$ZIP" "$NEXT_ZIP"
+(cd "$(dirname "$NEXT_ZIP")" && sha256sum "$(basename "$NEXT_ZIP")" > "$(basename "$NEXT_ZIP").sha256")
+live_release() { basename "$(cd "$SHOP/current" && pwd -P)"; }
+
+# This release has no licence key yet (none is invented), so the licence cannot be valid: the update stops.
+if SHOP="$SHOP" sh "$WORK/release/update.sh" "$NEXT_ZIP" > "$WORK/update-refused.log" 2>&1; then fail "an update without a valid licence was not stopped"; fi
+grep -q 'Update stopped' "$WORK/update-refused.log" || { cat "$WORK/update-refused.log"; fail "update stopped for the wrong reason"; }
+[ "$(live_release)" = "$FIRST" ] || fail "a stopped update changed the live release"
+echo "PASS an update without a valid licence is stopped, the live release stays"
+
+FORCE_UPDATE=1 SHOP="$SHOP" sh "$WORK/release/update.sh" "$NEXT_ZIP" > "$WORK/update.log" 2>&1 || { cat "$WORK/update.log"; fail "update.sh"; }
+NEXT="$(basename "$NEXT_ZIP" .zip)"
+[ "$(live_release)" = "$NEXT" ] || fail "after the update $(live_release) is live, not $NEXT"
+[ ! -f "$SHOP/shared/storage/framework/down" ] || fail "the shop stayed in maintenance after the update"
+SNAPSHOT="$(cat "$SHOP/shared/previous-snapshot")"
+[ -f "$SNAPSHOT" ] && tail -c 300 "$SNAPSHOT" | grep -q 'Dump completed' || fail "no complete database snapshot before the update"
+echo "PASS update: $NEXT live, database written first"
+
+sql ut_x3_shop -e "UPDATE stores SET name = 'Changed after the update' WHERE id = $STORE_ID"
+YES=1 SHOP="$SHOP" sh "$SHOP/current/deploy/standalone/rollback.sh" --with-database > "$WORK/rollback-db.log" 2>&1 || { cat "$WORK/rollback-db.log"; fail "rollback.sh --with-database"; }
+[ "$(live_release)" = "$FIRST" ] || fail "after the rollback $(live_release) is live, not $FIRST"
+NAME_NOW="$(sql ut_x3_shop -e "SELECT name FROM stores WHERE id = $STORE_ID")"
+[ "$NAME_NOW" = "X3 Install Test" ] || fail "the database was not put back (store name '$NAME_NOW')"
+[ "$(sql ut_x3_shop -e "SELECT COUNT(*) FROM products WHERE store_id = $STORE_ID")" = "$PRODUCTS" ] || fail "products differ after the database rollback"
+echo "PASS rollback with the database: $FIRST live, data from before the update"
+
+SHOP="$SHOP" sh "$SHOP/current/deploy/standalone/rollback.sh" > "$WORK/forward.log" 2>&1 || { cat "$WORK/forward.log"; fail "rollback.sh (forward again)"; }
+[ "$(live_release)" = "$NEXT" ] || fail "rolling back twice did not go forward to $NEXT"
+if YES=1 SHOP="$SHOP" sh "$SHOP/current/deploy/standalone/rollback.sh" --with-database > "$WORK/rollback-again.log" 2>&1; then fail "the old database could be put back a second time"; fi
+echo "PASS rolling back again goes forward; the old database is not put back twice"
+
+SHOP="$SHOP" sh deploy/standalone/team/server.sh status > "$WORK/status.log" 2>&1 || { cat "$WORK/status.log"; fail "server.sh status"; }
+grep -q "Live release" "$WORK/status.log" || { cat "$WORK/status.log"; fail "server.sh status said nothing"; }
+if (cd "$SHOP/current" && "$PHP" artisan domains:check-dns "$SHOP_HOST" --ip=192.0.2.10 --json > "$WORK/dns.json" 2>&1); then fail "a domain that points nowhere passed the DNS check"; fi
+grep -q '"ok": false' "$WORK/dns.json" || { cat "$WORK/dns.json"; fail "the DNS check gave no answer"; }
+echo "PASS team tasks: status and the domain check"
+echo "X3/X5 install test passed."

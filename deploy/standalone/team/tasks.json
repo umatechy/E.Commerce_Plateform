@@ -1,0 +1,22 @@
+{
+  // ADR-006 (Phase X5) — the customer's folder: Terminal → Run Task… → pick one.
+  // Each task runs remote.sh, which copies what it needs to the server over SSH.
+  // Windows: Git for Windows must be installed (it brings sh, ssh and scp).
+  "version": "2.0.0",
+  "options": { "cwd": "${workspaceFolder}" },
+  "windows": { "options": { "shell": { "executable": "C:\\Program Files\\Git\\bin\\bash.exe", "args": ["-c"] } } },
+  "presentation": { "reveal": "always", "panel": "dedicated", "focus": true, "clear": true },
+  "tasks": [
+    { "label": "1. Check the hosting", "type": "shell", "command": "sh remote.sh preflight", "problemMatcher": [] },
+    { "label": "2. Set up the server settings (.env)", "type": "shell", "command": "sh remote.sh env", "problemMatcher": [] },
+    { "label": "3. Install the store (first time)", "type": "shell", "command": "sh remote.sh install", "problemMatcher": [] },
+    { "label": "4. Check domain and email", "type": "shell", "command": "sh remote.sh check-dns", "problemMatcher": [] },
+    { "label": "Install the licence", "type": "shell", "command": "sh remote.sh licence", "problemMatcher": [] },
+    { "label": "Update to the newest release", "type": "shell", "command": "sh remote.sh update", "problemMatcher": [] },
+    { "label": "Roll back (code only)", "type": "shell", "command": "sh remote.sh rollback", "problemMatcher": [] },
+    { "label": "Roll back with the database (loses newer orders)", "type": "shell", "command": "sh remote.sh rollback-db", "problemMatcher": [] },
+    { "label": "Status (release, licence, disk)", "type": "shell", "command": "sh remote.sh status", "problemMatcher": [] },
+    { "label": "Show recent errors", "type": "shell", "command": "sh remote.sh logs", "problemMatcher": [] },
+    { "label": "Open a terminal on the server", "type": "shell", "command": "sh remote.sh ssh", "problemMatcher": [] }
+  ]
+}

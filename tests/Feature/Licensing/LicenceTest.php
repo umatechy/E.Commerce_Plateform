@@ -237,6 +237,21 @@ final class LicenceTest extends TestCase
         @unlink($file);
     }
 
+    public function test_an_update_past_the_licences_updates_is_stopped(): void
+    {
+        $store = $this->store('basic');
+        $json = $this->app->make(LicenceIssuer::class)->issue($store, 'Ali Traders', 'basic', [], [], '1.0', null)->document;
+        $this->single($store);
+        $this->app->make(InstalledLicence::class)->install($json);
+
+        config(['edition.release' => 'v1.0.7']);
+        $this->artisan('licence:status', ['--for-update' => true])->assertSuccessful();
+        config(['edition.release' => 'v1.1.0']);
+        $this->artisan('licence:status')->expectsOutputToContain('newer than the licence')->assertSuccessful(); // only a warning
+        $this->artisan('licence:status', ['--for-update' => true])->expectsOutputToContain('Update stopped')->assertFailed();
+        $this->artisan('licence:status', ['--for-update' => true, '--json' => true])->assertFailed();
+    }
+
     public function test_super_admin_issues_and_downloads_a_licence(): void
     {
         $store = $this->store('basic');

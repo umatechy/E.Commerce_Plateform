@@ -12,8 +12,20 @@ namespace App\Domain\Domains\Services;
  * outbound network access, so this class's actual DNS query cannot be
  * exercised here. Never claimed as executed in this environment.
  */
-final class SystemDnsResolver implements DnsResolverContract
+final class SystemDnsResolver implements DnsResolverContract, MxResolverContract
 {
+    public function lookupMxRecords(string $hostname): array
+    {
+        $records = @dns_get_record($hostname, DNS_MX);
+        if ($records === false) {
+            return [];
+        }
+        $mx = array_map(fn (array $r) => ['host' => strtolower(rtrim((string) ($r['target'] ?? ''), '.')), 'priority' => (int) ($r['pri'] ?? 0)], $records);
+        usort($mx, fn (array $a, array $b) => $a['priority'] <=> $b['priority']);
+
+        return array_values(array_filter($mx, fn (array $r) => $r['host'] !== ''));
+    }
+
     public function lookupTxtRecords(string $hostname): array
     {
         $records = @dns_get_record($hostname, DNS_TXT);

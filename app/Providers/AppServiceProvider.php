@@ -90,6 +90,11 @@ final class AppServiceProvider extends ServiceProvider
             \App\Domain\Domains\Services\DnsResolverContract::class,
             \App\Domain\Domains\Services\SystemDnsResolver::class,
         );
+        // Phase X5: mail exchangers, for the email DNS check of a store's own domain.
+        $this->app->bind(
+            \App\Domain\Domains\Services\MxResolverContract::class,
+            \App\Domain\Domains\Services\SystemDnsResolver::class,
+        );
     }
 
     public function boot(): void

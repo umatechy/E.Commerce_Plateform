@@ -82,6 +82,68 @@ customer's folder is edited code.
 A second run on an installed server is refused: new releases go through the
 update script (Phase X5).
 
+## The customer's folder in VS Code (Phase X5)
+
+Make it once per customer, from this repository:
+
+```
+sh deploy/standalone/new-customer.sh ../customers/<customer>
+```
+
+It copies the scripts (`remote.sh`, `server.sh`, `install.sh`, `update.sh`),
+`.vscode/tasks.json`, `customer.env.example`, a README and a `.gitignore`
+(customer.env and bundles are never committed), plus the newest release from
+`build/releases/`. Running it again refreshes the scripts and never touches
+`customer.env`, the release, the bundle or the licence already there.
+
+In the folder, copy `customer.env.example` to `customer.env`: SSH host, user
+and port, the shop's domain, the server's IPv4, the DKIM selector(s). Sign in
+to the server with an SSH key; no password is written anywhere. On Windows the
+tasks run with Git for Windows (sh, ssh, scp).
+
+**Terminal → Run Task…**:
+
+| Task | What it does on the server |
+|---|---|
+| 1. Check the hosting | Before install: PHP 8.3, its extensions, `mysqldump`/`mysql`, disk. After: `hosting:preflight` |
+| 2. Set up the server settings (.env) | Makes `~/shop/shared/.env` from the example (first time) and opens it; lists the `CHANGE` left |
+| 3. Install the store (first time) | Copies the newest ZIP, bundle and licence; runs `install.sh` (the bundle key is typed there); removes the bundle from the server |
+| 4. Check domain and email | `domains:check-dns`: the shop, `www` and admin addresses point to this server; SPF, DKIM, DMARC, MX |
+| Install the licence | The newest `licence-*.json` → `licence:install` |
+| Update to the newest release | The newest ZIP → `update.sh` |
+| Roll back (code only) / with the database | `rollback.sh` / `rollback.sh --with-database` |
+| Status | Live release, releases kept, disk, licence |
+| Show recent errors | The last 150 lines of the error log |
+| Open a terminal on the server | SSH into `~/shop` |
+
+## Updating
+
+`update.sh <zip>` (the task "Update to the newest release"):
+
+1. Checks the ZIP's checksum and PHP, unpacks it next to the live release, and
+   lets the **new** release read the licence (`licence:status --for-update`).
+   A missing or invalid licence, or one whose "updates until" is older than
+   the release, stops the update and removes the unpacked folder; the live
+   release is unchanged. `FORCE_UPDATE=1` goes on anyway. Use it only for a
+   security fix the owner agreed to; it says so on screen.
+2. `hosting:preflight` on the new release.
+3. Writes the database to `~/shop/shared/updates/before-<release>-<time>.sql`
+   (`store:db-snapshot`; the last three are kept).
+4. Maintenance mode for the migrations only, then caches, the switch of
+   `current`, queue restart, and the shop opens again. If anything fails
+   before the switch, the live release stays and the shop is opened again.
+5. Keeps the live release, the one before and one more.
+
+## Rolling back
+
+- `rollback.sh` (code only, the usual case): the release before goes live
+  again. Migrations only add, so the older release runs on the newer
+  database. Running it again goes forward.
+- `rollback.sh --with-database`: also puts back the database from before the
+  update (`store:db-restore`, every table dropped first). **Orders and changes
+  made since the update are lost.** It asks for `ROLLBACK` to be typed (or
+  `YES=1`). The snapshot is used once: going forward again never puts it back.
+
 ## The licence
 
 - Once, before the first licence: the owner runs `php artisan licence:keygen`
@@ -108,7 +170,11 @@ CI job `standalone-install` (MySQL 8.0 and MariaDB 11.8) runs
 exports a store with its own domain from a platform database, installs it
 with `install.sh` on an empty database, serves it, and checks the shop on its
 domain, the admin sign-in, that Super Admin and sign-up answer 404, and that
-a second install is refused. A developer can run it locally (it uses only the
+a second install is refused. Since X5 it also updates and rolls back: an update
+without a valid licence is stopped, `FORCE_UPDATE=1` updates, a change made
+after the update is undone by `rollback.sh --with-database`, rolling back
+again goes forward, and `server.sh status` and `domains:check-dns` answer.
+A developer can run it locally (it uses only the
 databases `ut_x3_platform` and `ut_x3_shop`):
 
 ```

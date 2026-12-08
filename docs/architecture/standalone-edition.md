@@ -11,7 +11,8 @@ phase built, for the team that runs installations.
 | X2 Store bundle | Done (2026-12-06) |
 | X3 Release ZIP and installer | Done (2026-12-07) |
 | X4 Licence and add-ons | Done (2026-12-07) |
-| X5 Deploy, update, roll back from VS Code; health report | Next |
+| X5a Update, roll back, domain and email check, VS Code tasks | Done (2026-12-08) |
+| X5b Health report (with consent), support account | Next |
 | X6 Installations register | — |
 | X7 Speed | — |
 
@@ -332,3 +333,70 @@ licence.
 - `resources/js/test/storeLicence.test.tsx`: the issue dialog sends only what
   the package does not already give, then downloads the file.
 - `resources/js/lib/adminNav.test.ts`: the Licence page exists only in `single`.
+
+## X5a — update, roll back, domain and email check, VS Code tasks
+
+ADR-006 §3.6; the team guide is docs/deployment/standalone.md (the tables of
+tasks and steps are there, not repeated here).
+
+### On the server (in the release)
+
+- `deploy/standalone/update.sh` and `rollback.sh`: the same release layout as
+  install.sh (`releases/<name>`, `shared/`, `current`). The live release
+  changes only at the last step.
+- `php artisan store:db-snapshot <file>` writes the database before an update
+  (MysqldumpStrategy: `--single-transaction`, credentials through a temporary
+  defaults file, the "Dump completed" marker checked). `store:db-restore
+  <file> --force` drops every table, then loads the file. That way a table a
+  newer release created does not stay behind and break the next migration.
+  It refuses a file without the completion marker, and both commands refuse
+  the platform.
+- `licence:status --for-update` also exits 1 when the release is newer than
+  the licence's "updates until"; update.sh reads it.
+- `php artisan domains:check-dns [domain] --ip= --admin= --dkim-selector=* --json`
+  (`DomainDnsCheck`):
+  - A records of the shop, `www` and the admin address (the shop and admin are
+    required);
+  - SPF: one record, not `+all`; it is required when `MAIL_FROM_ADDRESS` is on
+    this domain;
+  - DKIM at `<selector>._domainkey`, only when a selector is given;
+  - DMARC with its policy;
+  - MX.
+
+  It exits 1 when a required row fails. Without a domain it takes the store's
+  primary own domain. MX lookups are behind `MxResolverContract`, beside
+  `DnsResolverContract`, so that contract's fakes stay unchanged.
+
+### On the team's computer
+
+- `deploy/standalone/new-customer.sh <folder>` makes or refreshes a customer's
+  folder from `deploy/standalone/team/`: `remote.sh`, `server.sh`,
+  `tasks.json`, `customer.env.example`, README.
+- `remote.sh <action>` copies the scripts (and the ZIP, bundle or licence an
+  action needs) to `~/<shop>-upload/` with scp, then runs `server.sh <action>`
+  there over `ssh -t`, so the bundle key and the rollback confirmation are
+  typed on the server. It refuses a `customer.env` still holding `CHANGE`.
+  After an install it deletes the bundle from the server.
+
+### Tests
+
+- `tests/Feature/Domains/DomainDnsCheckTest.php`:
+  - a domain set up well;
+  - addresses pointing elsewhere;
+  - no server address given;
+  - SPF problems (two records, `+all`, bare `all`), DKIM, DMARC and MX;
+  - the command in both editions;
+  - the database commands' refusals.
+- `LicenceTest`: `--for-update` past "updates until".
+- `deploy/standalone/install-test.sh` (CI, MySQL and MariaDB):
+  - update without a licence is refused;
+  - forced update;
+  - rollback with the database undoes a change;
+  - rolling back twice goes forward;
+  - the snapshot is not used twice;
+  - `server.sh status` and `domains:check-dns`.
+
+### Next (X5b)
+
+- The health report to Umar Techy, only with the customer's consent (D9).
+- The support account the customer switches on and off (D3).
