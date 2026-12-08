@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { adminUr } from './adminUr';
 import { savePreference } from './preferences';
+import { currentAdminLanguage, onAdminLanguageChange, readAdminLanguage, storeAdminLanguage, type AdminLanguage } from './adminLanguage';
 
 /**
  * UI-18 — the admin in English or Urdu (اردو, right to left), chosen by each
@@ -13,7 +14,8 @@ import { savePreference } from './preferences';
  * resources/js/test/adminI18n.test.ts fails when a text used with t() in the
  * admin has no Urdu entry.
  */
-export type AdminLanguage = 'en' | 'ur';
+export type { AdminLanguage };
+export { currentAdminLanguage };
 export type AdminTranslate = (text: string, values?: Record<string, string | number>) => string;
 
 export const ADMIN_LANGUAGES: { id: AdminLanguage; label: string; native: string }[] = [
@@ -21,35 +23,9 @@ export const ADMIN_LANGUAGES: { id: AdminLanguage; label: string; native: string
   { id: 'ur', label: 'Urdu', native: 'اردو' },
 ];
 
-const KEY = 'ut.admin-language';
-const listeners = new Set<() => void>();
-let current: AdminLanguage | null = null;
-
-function read(): AdminLanguage {
-  if (current !== null) return current;
-  try {
-    current = window.localStorage.getItem(KEY) === 'ur' ? 'ur' : 'en';
-  } catch {
-    current = 'en';
-  }
-
-  return current;
-}
-
-/** The admin language outside React (e.g. lib/datetime). */
-export function currentAdminLanguage(): AdminLanguage {
-  return typeof window === 'undefined' ? 'en' : read();
-}
-
 /** `save`: also keep it with the account (false when the account is where it came from). */
 export function setAdminLanguage(language: AdminLanguage, save = true): void {
-  current = language;
-  try {
-    window.localStorage.setItem(KEY, language);
-  } catch {
-    // Storage blocked: the language still applies for this visit.
-  }
-  listeners.forEach((listener) => listener());
+  storeAdminLanguage(language);
   if (save) savePreference({ language });
 }
 
@@ -61,15 +37,7 @@ export function adminTranslate(language: AdminLanguage, text: string, values?: R
 }
 
 export function useAdminLanguage(): AdminLanguage {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-
-      return () => listeners.delete(listener);
-    },
-    read,
-    () => 'en',
-  );
+  return useSyncExternalStore(onAdminLanguageChange, readAdminLanguage, () => 'en');
 }
 
 /** t() for the admin language; stable while the language stays the same. */
@@ -80,6 +48,4 @@ export function useAdminT(): AdminTranslate {
 }
 
 /** For tests. */
-export function resetAdminLanguage(): void {
-  current = null;
-}
+export { forgetAdminLanguage as resetAdminLanguage } from './adminLanguage';

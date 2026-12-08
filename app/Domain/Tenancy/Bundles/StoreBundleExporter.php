@@ -314,31 +314,48 @@ final class StoreBundleExporter
             }
             [$diskColumn, $pathColumn] = $spec;
             $fixedDisk = $spec[2] ?? null;
+            $setColumn = StoreDataMap::FILE_SETS[$table][1] ?? null;
             foreach (array_chunk($this->idsOf($table), self::CHUNK) as $ids) {
                 foreach (DB::table($table)->whereIn('id', $ids)->get() as $row) {
                     $row = (array) $row;
-                    $path = $row[$pathColumn] ?? null;
                     $disk = $diskColumn !== null ? ($row[$diskColumn] ?? null) : $fixedDisk;
-                    if ($path === null || $path === '' || $disk === null) {
+                    if ($disk === null) {
                         continue;
                     }
-                    $name = "files/{$disk}/{$path}";
-                    if (isset($files[$name])) {
-                        continue;
+                    $this->addFile($zip, (string) $disk, $row[$pathColumn] ?? null, $files, $missing);
+                    // Phase X7: the picture's smaller copies go with it.
+                    $set = $setColumn === null ? [] : (json_decode((string) ($row[$setColumn] ?? ''), true) ?: []);
+                    foreach (is_array($set) ? $set : [] as $path) {
+                        $this->addFile($zip, (string) $disk, is_string($path) ? $path : null, $files, $missing);
                     }
-                    if (! Storage::disk($disk)->exists($path)) {
-                        $missing[] = $name;
-
-                        continue;
-                    }
-                    $contents = Storage::disk($disk)->get($path);
-                    $zip->addFromString($name, (string) $contents);
-                    $files[$name] = hash('sha256', (string) $contents);
                 }
             }
         }
 
         return [$files, $missing];
+    }
+
+    /**
+     * @param  array<string, string>  $files
+     * @param  list<string>  $missing
+     */
+    private function addFile(ZipArchive $zip, string $disk, ?string $path, array &$files, array &$missing): void
+    {
+        if ($path === null || $path === '') {
+            return;
+        }
+        $name = "files/{$disk}/{$path}";
+        if (isset($files[$name])) {
+            return;
+        }
+        if (! Storage::disk($disk)->exists($path)) {
+            $missing[] = $name;
+
+            return;
+        }
+        $contents = Storage::disk($disk)->get($path);
+        $zip->addFromString($name, (string) $contents);
+        $files[$name] = hash('sha256', (string) $contents);
     }
 
     /** @return list<int|string> the primary keys exported for a table so far */

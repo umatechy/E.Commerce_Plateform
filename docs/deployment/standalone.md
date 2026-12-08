@@ -134,6 +134,16 @@ tasks run with Git for Windows (sh, ssh, scp).
    before the switch, the live release stays and the shop is opened again.
 5. Keeps the live release, the one before and one more.
 
+### Product pictures after an update (Phase X7)
+
+Since X7, pictures are stored light (WebP, with smaller copies for phones).
+Pictures stored before stay as they were until converted. Once the update is
+checked, run the task **Optimize product pictures (after the update is
+checked)**. It removes the old picture files, so "Roll back with the
+database" is no longer possible for that update afterwards (code-only
+rollback still is); it asks for `IMAGES` to be typed. It is safe to run again.
+A first install does it by itself.
+
 ## Rolling back
 
 - `rollback.sh` (code only, the usual case): the release before goes live
@@ -221,3 +231,7 @@ databases `ut_x3_platform` and `ut_x3_shop`):
 ```
 ALLOW_DIRTY=1 DB_HOST=127.0.0.1 DB_USERNAME=root sh deploy/standalone/install-test.sh
 ```
+
+Every push also checks the storefront speed budget (`npm run budget`, Phase
+X7): what each storefront page downloads, gzip, against
+`scripts/storefront-budget.json`.

@@ -86,6 +86,16 @@ final class StoreDataMap
     ];
 
     /**
+     * More files a row points to, as a JSON object of paths on the row's disk:
+     * table => [disk column, JSON column]. Phase X7: a picture's smaller copies.
+     *
+     * @var array<string, array{0: string, 1: string}>
+     */
+    public const FILE_SETS = [
+        'product_images' => ['disk', 'sizes'],
+    ];
+
+    /**
      * Folders that only ever hold one store's files (by public id or id),
      * swept after the rows' own files, so nothing written outside a row
      * (an interrupted upload) stays behind.

@@ -150,6 +150,9 @@ final class StoreBundleTest extends TestCase
         $product = Product::query()->withoutTenantScope()->where('store_id', $store->id)->where('sku', 'DEMO-ATR-001')->firstOrFail();
         $image = DB::table('product_images')->where('product_id', $product->id)->first();
         $picture = Storage::disk('public')->get($image->path);
+        // Phase X7: its smaller copies travel with it.
+        $copies = collect(json_decode((string) $image->sizes, true))->mapWithKeys(fn ($path) => [$path => Storage::disk('public')->get($path)]);
+        $this->assertNotEmpty($copies);
         $owner = User::query()->where('email', 'owner.bundle@example.com')->firstOrFail();
         $ownerHash = $owner->password;
         $creator = $store->created_by_user_id;
@@ -161,6 +164,8 @@ final class StoreBundleTest extends TestCase
         $this->assertStringNotContainsString('not-a-real-secret', (string) file_get_contents($result['path']), 'the bundle is encrypted');
 
         $this->wipe($store);
+        // A new server has none of the files: they must come from the bundle.
+        Storage::disk('public')->delete([$image->path, ...$copies->keys()->all()]);
         $this->newServerKey();
         config(['edition.mode' => 'single', 'edition.store_id' => $store->id]);
 
@@ -174,6 +179,9 @@ final class StoreBundleTest extends TestCase
         // Pictures and their files.
         $this->assertDatabaseHas('product_images', ['id' => $image->id, 'path' => $image->path]);
         $this->assertSame($picture, Storage::disk('public')->get($image->path));
+        foreach ($copies as $path => $bytes) {
+            $this->assertSame($bytes, Storage::disk('public')->get($path), $path);
+        }
         // The payment account works under the new server's key.
         $account = PaymentProviderAccount::query()->withoutGlobalScopes()->where('store_id', $store->id)->sole();
         $this->assertSame('not-a-real-secret', $account->credentials['password']);

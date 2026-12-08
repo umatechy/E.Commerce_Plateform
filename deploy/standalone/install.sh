@@ -65,6 +65,8 @@ fi
 "$PHP_BIN" artisan route:cache
 "$PHP_BIN" artisan view:cache
 "$PHP_BIN" artisan help:sync
+# Phase X7: pictures from a store made before X7 are made light (no rollback to keep them for on a first install).
+"$PHP_BIN" artisan images:optimize || echo "WARNING: some pictures were not optimized (see above). They still show; run Optimize product pictures later."
 
 ln -sfn "$RELEASE" "$SHOP/current.new"
 mv -T "$SHOP/current.new" "$SHOP/current"

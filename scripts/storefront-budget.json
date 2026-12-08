@@ -1,0 +1,13 @@
+{
+  "_comment": "ADR-006 §3.9 (Phase X7, decision D11): what a shopper's browser downloads for each storefront page, gzip, in KB. Measured 2026-12-08 after X7 (Home 150, Product 153, Checkout 157 JS; CSS 17), with a little room. Raise a number only on purpose, in its own commit, saying why.",
+  "entry": "resources/js/app.tsx",
+  "pages": {
+    "resources/js/Pages/Storefront/Home.tsx": 160,
+    "resources/js/Pages/Storefront/Catalog.tsx": 160,
+    "resources/js/Pages/Storefront/Product.tsx": 162,
+    "resources/js/Pages/Storefront/Cart.tsx": 160,
+    "resources/js/Pages/Storefront/Checkout.tsx": 166
+  },
+  "entryMaxKb": 120,
+  "cssMaxKb": 20
+}

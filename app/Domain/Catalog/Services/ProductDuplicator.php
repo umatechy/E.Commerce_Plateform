@@ -72,14 +72,28 @@ final class ProductDuplicator
                     if (! $disk->exists($image->path)) {
                         continue;
                     }
-                    $path = sprintf('stores/%s/products/%s/%s.%s', $copy->store->public_id, $copy->public_id, Str::lower((string) Str::ulid()), pathinfo($image->path, PATHINFO_EXTENSION));
+                    $base = sprintf('stores/%s/products/%s/%s', $copy->store->public_id, $copy->public_id, Str::lower((string) Str::ulid()));
+                    $path = $base.'.'.pathinfo($image->path, PATHINFO_EXTENSION);
                     $disk->copy($image->path, $path);
                     $copiedFiles[] = [$image->disk, $path];
+                    // Phase X7: the smaller copies too, so the copy is as light as the original.
+                    $sizes = null;
+                    if ($image->sizes !== null) {
+                        $sizes = [];
+                        foreach ($image->sizes as $width => $sizePath) {
+                            if ($disk->exists($sizePath)) {
+                                $sizes[(string) $width] = "{$base}-{$width}w.".pathinfo($sizePath, PATHINFO_EXTENSION);
+                                $disk->copy($sizePath, $sizes[(string) $width]);
+                                $copiedFiles[] = [$image->disk, $sizes[(string) $width]];
+                            }
+                        }
+                    }
                     ProductImage::query()->create([
                         ...$image->only(['disk', 'alt', 'position', 'width', 'height', 'size_bytes']),
                         'product_id' => $copy->id,
                         'product_variant_id' => $image->product_variant_id !== null ? ($variantMap[$image->product_variant_id] ?? null) : null,
                         'path' => $path,
+                        'sizes' => $sizes,
                     ]);
                 }
 

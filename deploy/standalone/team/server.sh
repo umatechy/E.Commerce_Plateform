@@ -11,6 +11,7 @@
 #   check-dns <domain> [ip] [selectors]  domain and email DNS (domains:check-dns)
 #   licence <file>                   put a licence in place (licence:install)
 #   logs                             the last lines of the error log
+#   images                           make product pictures light (images:optimize), once an update is checked
 set -eu
 SHOP="${SHOP:-$HOME/shop}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -85,12 +86,26 @@ case "$ACTION" in
     [ $# -eq 1 ] || { echo "licence needs the licence file."; exit 1; }
     cd "$SHOP/current" && "$PHP_BIN" artisan licence:install "$1"
     ;;
+  images)
+    live
+    # Phase X7: the old picture files go, so the database from before the
+    # update could no longer show them: rolling back with the database stops here.
+    if [ -s "$SHOP/shared/previous-snapshot" ]; then
+      echo "After this, 'Roll back with the database' is no longer possible for this update (code-only rollback still is)."
+      if [ "${YES:-}" != "1" ]; then
+        printf 'Type IMAGES to go on: '; read -r ANSWER
+        [ "$ANSWER" = "IMAGES" ] || { echo "Nothing changed."; exit 1; }
+      fi
+      rm -f "$SHOP/shared/previous-snapshot"
+    fi
+    cd "$SHOP/current" && "$PHP_BIN" artisan images:optimize
+    ;;
   logs)
     LOG="$SHOP/shared/storage/logs/laravel.log"
     [ -f "$LOG" ] && tail -n 150 "$LOG" || echo "No error log yet ($LOG)."
     ;;
   *)
-    echo "Usage: sh server.sh <preflight|env|install|update|rollback|status|check-dns|licence|logs> …"
+    echo "Usage: sh server.sh <preflight|env|install|update|rollback|status|check-dns|licence|logs|images> …"
     exit 1
     ;;
 esac

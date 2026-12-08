@@ -227,6 +227,36 @@ describe('storefront theme rendering', () => {
     expect(body).toEqual({ product: '01JPRODUCT0000000000000001', quantity: 1 });
   });
 
+  it('offers the browser the smaller picture sizes, and none for a picture that has no sizes', () => {
+    setPage(owner, '/shop/acme');
+    const shell = shellWith();
+    const context = { shell, layout: { header_style: 'classic', container: 'standard', product_card: 'standard', grid_columns: 4, hero_style: 'simple', sticky_header: false, footer_style: 'simple' } as const, motion: { profile: 'minimal', intensity: 'medium', reveal_on_scroll: false, hover_effects: true } as const, reveal: false };
+    const sized = product({
+      image: { id: 'i1', url: '/a.webp', alt: 'Rose', width: 2048, height: 2048, srcset: '/a-320.webp 320w, /a-640.webp 640w, /a.webp 2048w' } as Card['image'],
+      hover_image: null,
+    });
+    const { unmount } = render(
+      <StorefrontThemeContext.Provider value={context}>
+        <ProductCard product={sized} basePath="/shop/acme" />
+      </StorefrontThemeContext.Provider>,
+    );
+
+    const img = screen.getByAltText('Rose');
+    expect(img.getAttribute('srcset')).toBe('/a-320.webp 320w, /a-640.webp 640w, /a.webp 2048w');
+    expect(img.getAttribute('sizes')).toContain('50vw');
+    expect(img.getAttribute('src')).toBe('/a.webp');
+    unmount();
+
+    render(
+      <StorefrontThemeContext.Provider value={context}>
+        <ProductCard product={product({ hover_image: null })} basePath="/shop/acme" />
+      </StorefrontThemeContext.Provider>,
+    );
+    const plain = screen.getByAltText('Rose');
+    expect(plain.getAttribute('srcset')).toBeNull();
+    expect(plain.getAttribute('sizes')).toBeNull();
+  });
+
   it('sends a product with variants to its page and shows a sold-out one as such', () => {
     setPage(owner, '/shop/acme');
     const shell = shellWith();

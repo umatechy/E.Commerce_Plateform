@@ -8,7 +8,8 @@ export type Money = {
   on_sale: boolean;
 };
 
-export type Image = { id: string; url: string; alt: string | null; width: number; height: number };
+/** Phase X7 (D11): `srcset` lists smaller copies for phones; null for a picture not optimized yet. */
+export type Image = { id: string; url: string; srcset?: string | null; alt: string | null; width: number; height: number };
 
 export type ProductCard = {
   id: string;

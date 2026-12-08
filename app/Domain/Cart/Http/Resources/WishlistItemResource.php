@@ -36,7 +36,7 @@ final class WishlistItemResource extends JsonResource
             'product_slug' => $product?->slug,
             'variant_id' => $variant?->public_id,
             'variant_options' => $variant?->option_values,
-            'image_url' => $product?->images->first()?->url(),
+            'image_url' => $product?->images->first()?->urlFor(320),
             'current_price_minor' => $available
                 ? ($variant !== null ? $variant->effectivePriceMinor() : $product->effectivePriceMinor())
                 : null,

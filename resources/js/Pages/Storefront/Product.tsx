@@ -108,7 +108,19 @@ export default function Product({
         <div>
           <div className="aspect-square overflow-hidden rounded-sf bg-sf-surface">
             {shownImage ? (
-              <img src={shownImage.url} alt={shownImage.alt ?? product.name} width={shownImage.width} height={shownImage.height} className="h-full w-full object-cover" />
+              <img
+                src={shownImage.url}
+                srcSet={shownImage.srcset ?? undefined}
+                // Half the page from the md breakpoint, the full width on a phone (Phase X7).
+                sizes={shownImage.srcset ? '(min-width: 768px) 50vw, 100vw' : undefined}
+                alt={shownImage.alt ?? product.name}
+                width={shownImage.width}
+                height={shownImage.height}
+                // The largest thing on the page: asked for first. (Lower case: React 18 passes it through as written.)
+                {...{ fetchpriority: 'high' }}
+                decoding="async"
+                className="h-full w-full object-cover"
+              />
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-sf-surface to-sf-bg text-sf-muted">
                 <Icon name="image" size={56} strokeWidth={1.2} className="opacity-60" />
@@ -126,7 +138,7 @@ export default function Product({
                   className={`h-16 w-16 flex-none overflow-hidden rounded-sf border ${image.id === shownImage?.id ? 'border-sf-primary' : 'border-sf-border'}`}
                   aria-label={`${t('Show image')} ${image.alt ?? ''}`}
                 >
-                  <img src={image.url} alt="" className="h-full w-full object-cover" loading="lazy" />
+                  <img src={image.url} srcSet={image.srcset ?? undefined} sizes={image.srcset ? '64px' : undefined} alt="" className="h-full w-full object-cover" loading="lazy" decoding="async" />
                 </button>
               ))}
             </div>

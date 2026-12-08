@@ -67,7 +67,8 @@ final class ProductImageTest extends TestCase
         $image = ProductImage::query()->sole();
         $stored = Storage::disk('public')->get($image->path);
         $this->assertStringNotContainsString('home-of-seller', $stored);
-        $this->assertSame(IMAGETYPE_JPEG, getimagesizefromstring($stored)[2]);
+        // Phase X7 (D11): stored as WebP where the server can write it.
+        $this->assertSame(IMAGETYPE_WEBP, getimagesizefromstring($stored)[2]);
         $this->assertStringStartsWith("stores/{$store->public_id}/products/{$product->public_id}/", $image->path);
 
         $this->getJson('/api/v1/storefront/products/lamp', $this->storefront($store))->assertOk()

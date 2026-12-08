@@ -259,6 +259,10 @@ jobs:
       - name: Build
         run: npm run build
 
+      # ADR-006 §3.9 (Phase X7, D11): what a shopper downloads per storefront page stays within budget.
+      - name: Storefront speed budget
+        run: npm run budget
+
       # Phase B53: the OpenAPI description is valid (Redocly, pinned).
       - name: Lint the OpenAPI description
         run: npx --yes @redocly/cli@2.63.0 lint docs/api/openapi-developer-v1.json

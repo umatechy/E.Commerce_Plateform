@@ -44,7 +44,8 @@ return Application::configure(basePath: dirname(__DIR__))
         app_path('Domain/Pwa/Console'), // Phase B55: pwa:vapid-keys
         app_path('Domain/Affiliates/Console'), // Phase B57: affiliates:follow-up
         app_path('Domain/Licensing/Console'), // Phase X4: licence:keygen, licence:issue, licence:install, licence:status
-        app_path('Domain/Standalone/Console'), // Phase X5b: standalone:health-report, support-access:expire, installations:prune-reports
+        app_path('Domain/Standalone/Console'), // Phase X5b: standalone:health-report, support-access:expire, installations:prune-reports, installations:watch
+        app_path('Domain/Catalog/Console'), // Phase X7: images:optimize
         app_path('Domain/Resellers/Console'), // Phase B58: resellers:follow-up
         app_path('Domain/Loyalty/Console'), // Phase P2: loyalty:follow-up
         app_path('Domain/Marketing/Console'), // Phase P4b: marketing:automations

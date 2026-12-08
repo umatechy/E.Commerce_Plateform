@@ -59,6 +59,9 @@ export default function ProductCard({ product, basePath }: { product: Card; base
   );
 }
 
+/** Phase X7 (D11): a card is about half the screen on a phone, a quarter or less on a wide one. */
+const CARD_SIZES = '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw';
+
 function CardImage({ product }: { product: Card }) {
   const t = useT();
   if (!product.image) {
@@ -74,6 +77,9 @@ function CardImage({ product }: { product: Card }) {
     <>
       <img
         src={product.image.url}
+        srcSet={product.image.srcset ?? undefined}
+        sizes={product.image.srcset ? CARD_SIZES : undefined}
+        decoding="async"
         alt={product.image.alt ?? product.name}
         width={product.image.width}
         height={product.image.height}
@@ -83,6 +89,9 @@ function CardImage({ product }: { product: Card }) {
       {product.hover_image && (
         <img
           src={product.hover_image.url}
+          srcSet={product.hover_image.srcset ?? undefined}
+          sizes={product.hover_image.srcset ? CARD_SIZES : undefined}
+          decoding="async"
           alt=""
           width={product.hover_image.width}
           height={product.hover_image.height}

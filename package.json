@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "budget": "node scripts/storefront-budget.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "lint": "eslint resources/js",

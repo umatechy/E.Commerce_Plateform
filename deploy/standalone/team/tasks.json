@@ -13,6 +13,7 @@
     { "label": "4. Check domain and email", "type": "shell", "command": "sh remote.sh check-dns", "problemMatcher": [] },
     { "label": "Install the licence", "type": "shell", "command": "sh remote.sh licence", "problemMatcher": [] },
     { "label": "Update to the newest release", "type": "shell", "command": "sh remote.sh update", "problemMatcher": [] },
+    { "label": "Optimize product pictures (after the update is checked)", "type": "shell", "command": "sh remote.sh images", "problemMatcher": [] },
     { "label": "Roll back (code only)", "type": "shell", "command": "sh remote.sh rollback", "problemMatcher": [] },
     { "label": "Roll back with the database (loses newer orders)", "type": "shell", "command": "sh remote.sh rollback-db", "problemMatcher": [] },
     { "label": "Status (release, licence, disk)", "type": "shell", "command": "sh remote.sh status", "problemMatcher": [] },

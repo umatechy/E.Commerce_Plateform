@@ -3,7 +3,7 @@
 # (VS Code: Terminal → Run Task…). It copies what an action needs to the
 # server over SSH and runs it there with server.sh.
 #
-#   sh remote.sh <preflight|env|install|update|rollback|rollback-db|status|check-dns|licence|logs|ssh>
+#   sh remote.sh <preflight|env|install|update|rollback|rollback-db|status|check-dns|licence|logs|images|ssh>
 #
 # The server comes from customer.env (copy customer.env.example). Files are
 # taken from this folder: the newest umartechy-shop-*.zip (+ .sha256), the
@@ -64,9 +64,10 @@ case "$ACTION" in
     kit "$LICENCE"; on_server licence "\$HOME/$UPLOAD/$LICENCE"
     ;;
   logs) kit; on_server logs ;;
+  images) kit; on_server images ;;
   ssh) exec ssh -p "$SSH_PORT" -t "$TARGET" "cd \$HOME/$SHOP_DIR 2>/dev/null; exec \$SHELL -l" ;;
   *)
-    echo "Usage: sh remote.sh <preflight|env|install|update|rollback|rollback-db|status|check-dns|licence|logs|ssh>"
+    echo "Usage: sh remote.sh <preflight|env|install|update|rollback|rollback-db|status|check-dns|licence|logs|images|ssh>"
     exit 1
     ;;
 esac

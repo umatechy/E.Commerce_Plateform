@@ -14,7 +14,7 @@ phase built, for the team that runs installations.
 | X5a Update, roll back, domain and email check, VS Code tasks | Done (2026-12-08) |
 | X5b Health report (with consent), support access | Done (2026-12-08) |
 | X6 Installations register and fees | Done (2026-12-08) |
-| X7 Speed | Next |
+| X7 Speed | Done (2026-12-08) |
 
 ## X1 — single-store mode
 
@@ -584,9 +584,72 @@ audit. What to do is in docs/security/incident-response-runbook.md,
 - `resources/js/test/installations.test.tsx`: the list, adding a store,
   recording a payment, and reading only.
 
-### Next (X7)
+## X7 — speed (D11)
 
-Speed (D11):
+ADR-006 §3.9. Two things a shopper feels: how much JavaScript a storefront
+page downloads, and how heavy its product pictures are.
 
-- product images resized on upload (WebP);
-- a storefront JavaScript budget checked in CI.
+### Storefront JavaScript budget
+
+- `scripts/storefront-budget.mjs` (`npm run budget`) reads
+  `public/build/manifest.json` after `npm run build` and adds up, gzip, what a
+  browser downloads for each storefront page: the entry, the page's chunk and
+  every chunk they import statically. It fails when a page, the entry or the
+  CSS is over `scripts/storefront-budget.json`.
+- The budget (KB, gzip): Home, Catalog and Cart 160, Product 162, Checkout
+  166, the entry 120, CSS 20. Measured after X7: Home 150, Product 153,
+  Checkout 157, CSS 17. Raise a number only on purpose, in its own commit,
+  saying why.
+- CI step "Storefront speed budget" runs it after the build on every push.
+- Made lighter for it (about 16 KB gzip off every storefront page): the admin
+  language store moved to `resources/js/lib/adminLanguage.ts`, so
+  `datetime.ts` (used by the storefront) no longer pulls in the admin
+  dictionary; `preferences.ts` loads the admin API only when it saves a
+  preference. What is left in the entry is the framework (React DOM,
+  Inertia, axios).
+
+### Product pictures
+
+- On upload, after the existing check and re-encode (`ImageReencoder`),
+  `App\Support\ImageOptimizer` (GD):
+  - keeps the picture no larger than `storefront.images.stored_max_dimension`
+    (2048 px on its longest side);
+  - writes WebP when the server's GD can (`STOREFRONT_IMAGE_WEBP`, on by
+    default), otherwise JPEG or PNG as before; a PNG with transparency keeps
+    it;
+  - writes smaller copies at `storefront.images.widths` (320, 640, 1024),
+    only those narrower than the picture, named `<name>-<width>w.<ext>`.
+- `product_images.sizes` (JSON, width → path) lists the copies. `null` means a
+  picture stored before X7.
+- The storefront sends `srcset` with each picture; the product page and the
+  product card give `sizes`, so a phone downloads the 320 or 640 copy. The
+  product page's main picture is `fetchpriority="high"`. The cart, wishlist
+  and admin thumbnails use the 320 copy.
+- Removing a picture removes its copies; duplicating a product copies them; a
+  store bundle carries them (`StoreDataMap::FILE_SETS`), so a moved store
+  keeps them.
+- `php artisan images:optimize [--store=] [--limit=]` makes pictures stored
+  before X7 light. Safe to run again and to stop: the new files are written,
+  the row points to them, then the old file is removed. A picture whose file
+  is missing is skipped and counted.
+  - `install.sh` runs it on a first install.
+  - After an update, the team runs the task **Optimize product pictures
+    (after the update is checked)** (`server.sh images`). Because the old
+    files go, it ends "Roll back with the database" for that update (code-only
+    rollback still works); it asks for `IMAGES` to be typed (or `YES=1`).
+  - On the platform: run `php artisan images:optimize` once after deploying
+    X7.
+- `hosting:preflight` shows "GD writes WebP" (not required: without it
+  pictures stay JPEG/PNG, still resized).
+
+### Tests
+
+- `tests/Feature/Storefront/ProductImageSizesTest.php`: a large upload stored
+  at 2048 px as WebP with its copies and `srcset`; a small transparent PNG;
+  no WebP on the server; duplicating copies the files; `images:optimize`
+  converts an old picture, removes its old file and skips it the next time.
+- `ProductImageTest` (WebP stored), `StoreBundleTest` (copies travel in the
+  bundle).
+- `resources/js/test/theme.test.tsx`: the product card gives `srcset` and
+  `sizes` only for a picture that has copies.
+- CI: the storefront budget.

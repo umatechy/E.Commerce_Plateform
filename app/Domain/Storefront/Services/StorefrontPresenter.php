@@ -351,6 +351,8 @@ final class StorefrontPresenter
         return [
             'id' => $image->public_id,
             'url' => $image->url(),
+            // Phase X7 (D11): smaller copies, so a phone downloads what its screen shows.
+            'srcset' => $image->srcset(),
             'alt' => $image->alt,
             'width' => $image->width,
             'height' => $image->height,

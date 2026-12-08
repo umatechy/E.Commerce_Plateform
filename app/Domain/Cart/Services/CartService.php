@@ -441,7 +441,7 @@ final class CartService
         $images = $product->images;
         $image = ($variant !== null ? $images->firstWhere('product_variant_id', $variant->id) : null) ?? $images->first();
 
-        return $image?->url();
+        return $image?->urlFor(320); // Phase X7: a small copy for a cart line
     }
 
     private function availableQuantity(Product $product, ?ProductVariant $variant): ?int

@@ -7,7 +7,7 @@
  * The timezone comes from the server's shared page props and is set once
  * per page visit by app.tsx (see timezoneFromProps).
  */
-import { currentAdminLanguage } from './adminI18n';
+import { currentAdminLanguage } from './adminLanguage';
 
 let displayTimezone: string | undefined;
 // Phase B38 (LOC-004): a storefront formats dates in its language (en-PK, ur-PK); admin pages use the browser's.

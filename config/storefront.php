@@ -24,5 +24,12 @@ return [
         'max_kilobytes' => 5120,
         'min_dimension' => 100,
         'max_dimension' => 6000,
+        // ADR-006 §3.9 (Phase X7, D11): a picture is stored no larger than this
+        // (longest side), as WebP when the server's GD can write WebP, with
+        // smaller copies at these widths for phones and product cards.
+        'stored_max_dimension' => 2048,
+        'widths' => [320, 640, 1024],
+        'webp' => env('STOREFRONT_IMAGE_WEBP', true),
+        'quality' => 82,
     ],
 ];

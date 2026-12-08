@@ -192,6 +192,12 @@ A performance budget is checked in CI: storefront JavaScript size, product
 images resized on upload (WebP), first page under 2.5 s on a mobile connection
 as the target. The `single` edition loads only what the licence includes.
 
+Built in X7 (2026-12-08): `npm run budget` checks each storefront page's
+JavaScript and CSS (gzip) in CI; product pictures are stored at most 2048 px,
+as WebP where GD can, with 320/640/1024 px copies sent as `srcset`;
+`images:optimize` converts pictures stored before
+(docs/architecture/standalone-edition.md, X7).
+
 ## 4. Phases
 
 | Phase | Builds |

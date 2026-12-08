@@ -44,6 +44,8 @@ final class HostingPreflight
             $this->row('backup_key_set', (string) config('backup.encryption_key') !== '', true, 'BACKUP_ENCRYPTION_KEY'),
             $this->row('rehearsal_database_set', (string) config('backup.rehearsal_database') !== '', false, 'BACKUP_REHEARSAL_DATABASE: without it a restore rehearsal needs CREATE DATABASE.'),
             $this->row('off_server_backups', config('backup.disk') !== 'local', false, 'Backup disk: '.config('backup.disk').'. A backup on this account is lost with this account.'),
+            // ADR-006 Phase X7 (D11): lighter pictures; without it they keep their own format.
+            $this->row('gd_webp', app(\App\Support\ImageOptimizer::class)->webp(), false, 'GD writes WebP: product pictures are stored as WebP (smaller). Without it they stay JPEG/PNG.'),
         ];
     }
 
