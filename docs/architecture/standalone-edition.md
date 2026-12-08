@@ -13,8 +13,8 @@ phase built, for the team that runs installations.
 | X4 Licence and add-ons | Done (2026-12-07) |
 | X5a Update, roll back, domain and email check, VS Code tasks | Done (2026-12-08) |
 | X5b Health report (with consent), support access | Done (2026-12-08) |
-| X6 Installations register | Next |
-| X7 Speed | — |
+| X6 Installations register and fees | Done (2026-12-08) |
+| X7 Speed | Next |
 
 ## X1 — single-store mode
 
@@ -512,8 +512,81 @@ On the platform the screens and API answer 404 (`not_in_this_edition`).
 `resources/js/test/licenceSupport.test.tsx` covers both cards and the Super
 Admin view. `StepUpTest` covers `POST /store/support-access`.
 
-### Next (X6)
+## X6 — the Installations register and fees
 
-The Installations register on the platform: customer, domain, hosting,
-version, licence, last update, last health report (an alert when a report
-says critical, or none arrives), and the fees.
+ADR-006 §3.8, decisions D2, D6 and D7. Platform only: Super Admin →
+**Installations** (the list), and on a store's page the **Installation**
+card.
+
+### What it records
+
+| Table | Holds |
+|---|---|
+| `installations` | One row per store on its own server: customer, shop domain, admin address (https), hosting (Umar Techy's or the customer's, and the company), status (`preparing`, `live`, `retired`), the release the team last put there, installed and last-update times, whether a daily report is expected, and notes. |
+| `installation_events` | What the team did: installed, updated or rolled back (each with the release now on the server), or a note. |
+| `installation_fees` | The one-time fee and paid changes. Amount in minor units, in `billing.currency`. Status `due`, `paid` (with the payment's reference) or `waived`. |
+
+- No password, key or SSH detail of the server is kept. The form says so;
+  those stay in the customer's folder.
+- Fees follow D7:
+  - there are only two kinds, the one-time fee and a paid change;
+  - an update is never a fee by itself;
+  - one one-time fee per installation (unless it was waived);
+  - amounts are as agreed with the customer, and no tax is worked out here.
+- The release and dates are the team's record (D6). The newest health report
+  is shown beside them. When its release differs, the card says so, so a
+  missed record is noticed.
+
+### Who may do what
+
+| Action | Needs |
+|---|---|
+| Read the list and a store's entry | `view` |
+| Add, edit, record what was done, retire (step-up), bring back | `stores` |
+| Add a fee; record it paid or waive it (step-up, Idempotency-Key) | `billing` |
+
+These are set in `PlatformRoles::ROUTES`. Every change is audited
+(`super_admin.installation.*`) under the store's id.
+
+### Alerts
+
+`installations:watch` runs daily at 09:00 UTC, after the servers' 06:15
+reports. For every live installation that expects reports, it raises an
+alert when:
+
+- its newest report says **critical** (the failing checks are named), or
+- no report has come for `Installation::SILENT_AFTER_HOURS` (48).
+
+At most one alert is raised per installation per day (`last_alert_on`). It is
+an outbox event `installation.alert`, handled by `CriticalAlertNotifier` like
+every other critical alert: email, WhatsApp when set up, the log and the
+audit. What to do is in docs/security/incident-response-runbook.md,
+"Installation alert".
+
+### Data
+
+- Never in a store bundle (`StoreBundleMap::EXCLUDED`).
+- Kept when a store is closed (`StoreDataMap` RETAIN): the fees are
+  financial records.
+
+### Tests
+
+- `tests/Feature/Standalone/InstallationRegisterTest.php`:
+  - adding a store, its domain and admin checks;
+  - recording installed, updated, rolled back and a note;
+  - retire and bring back;
+  - fees under D7: no update fee, one one-time fee, paid needs a reference,
+    waive;
+  - the roles (`stores`, `billing`, read-only);
+  - the list with its filters and counts;
+  - the alerts and their once-a-day limit;
+  - 404 on a store's own server.
+- `resources/js/test/installations.test.tsx`: the list, adding a store,
+  recording a payment, and reading only.
+
+### Next (X7)
+
+Speed (D11):
+
+- product images resized on upload (WebP);
+- a storefront JavaScript budget checked in CI.

@@ -204,6 +204,7 @@ Route::middleware(['auth', 'required.mfa'])->group(function () {
             '/marketplace' => 'SuperAdmin/Marketplace', // Phase B56
             '/resellers' => 'SuperAdmin/Resellers', // Phase B58
             '/store-requests' => 'SuperAdmin/StoreRequests', // Phase S1
+            '/installations' => 'SuperAdmin/Installations', // ADR-006 Phase X6
         ] as $uri => $page) {
             Route::get($uri, fn () => Inertia::render($page));
         }

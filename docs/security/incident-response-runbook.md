@@ -412,6 +412,29 @@ Each says what happened, the account or address, and what to do.
 4. Record every step in the incident's timeline, and close it with its
    resolution and the post-incident review.
 
+## Installation alert
+
+ADR-006 Phase X6. Emails titled "[CRITICAL] A store’s own server …" come from
+the Installations register (`installations:watch`, daily). They are only about
+installations whose owner agreed to the health report (the register's
+"Expects a daily report"). At most one alert is sent per installation per day.
+
+1. Open Super Admin → Installations, then the store. Read the newest report.
+2. **Reports a critical problem**: the failing checks are listed (backups,
+   disk, queue, licence…).
+   1. Connect with the customer's VS Code tasks: `server.sh status`, then
+      `logs`.
+   2. Fix it on the server.
+   3. If the admin is needed, ask the owner to turn on support access
+      (Settings → Licence & support). Never ask for their password.
+3. **Stopped sending**:
+   1. Check that the server is up and its scheduler runs (`server.sh status`).
+   2. Check that `php artisan standalone:health-report` sends.
+   3. If the owner turned the report off, untick "Expects a daily report" in
+      the register, so the alert stops.
+4. Record what was done as a note on the installation. Record an update
+   there too, if one was deployed.
+
 ## What this runbook does not yet cover
 
 - Unusual impersonation volume (Module 32 §58): not watched yet.

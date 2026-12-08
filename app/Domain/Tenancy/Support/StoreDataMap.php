@@ -40,6 +40,7 @@ final class StoreDataMap
         'store_bundle_exports', // ADR-006: who exported the store, and when
         'store_licences',       // ADR-006 (X4): the licences sold for the store's own server
         'support_access_grants', // ADR-006 (X5b): when the owner let the Umar Techy team in
+        'installations', 'installation_events', 'installation_fees', // ADR-006 (X6): the register of its own server, and its fees (financial)
         'store_deletions',
         'store_lifecycle_events',
         'subscriptions',

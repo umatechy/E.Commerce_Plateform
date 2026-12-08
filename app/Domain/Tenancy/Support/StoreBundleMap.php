@@ -78,9 +78,11 @@ final class StoreBundleMap
         'app_installations', 'app_authorization_codes',
         // Platform records about the store.
         'backups', 'store_bundle_exports', 'store_licences', 'installation_reports', 'store_deletions', 'store_requests', 'store_health_snapshots', 'security_events', 'help_feedback',
-        // Logs, caches and in-flight work, rebuilt by the new installation.
+        // The Installations register: the platform's own record of the store's server (Phase X6).
+        'installations', 'installation_events', 'installation_fees',
         // The own server's choices, made there by its owner (Phase X5b).
         'support_access_grants', 'standalone_installations',
+        // Logs, caches and in-flight work, rebuilt by the new installation.
         'api_request_logs', 'client_errors', 'idempotency_keys', 'outbox_events', 'report_exports',
         'notification_delivery_attempts', 'webhook_delivery_attempts', 'payment_webhook_events', 'shipment_webhook_events',
         // Short-lived links whose tokens were sent from the platform.

@@ -180,6 +180,12 @@ version, licence, last update, last health report, and the fees (one-time,
 paid changes). After a `move` the platform copy is closed (D-open-1 for how
 long it is kept).
 
+Built in X6 (2026-12-08): Super Admin → Installations, and an Installation
+card on each store's page. A daily `installations:watch` sends a critical
+alert when a report says critical or stops for 48 hours. Fees are the
+one-time fee and paid changes only, so an update is never charged (D7)
+(docs/architecture/standalone-edition.md, X6).
+
 ### 3.9 Speed (D11)
 
 A performance budget is checked in CI: storefront JavaScript size, product

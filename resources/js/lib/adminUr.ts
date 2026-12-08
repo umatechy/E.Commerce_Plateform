@@ -63,6 +63,9 @@ export const adminUr: Record<string, string> = {
   'Licence': 'لائسنس',
   // Phase X5b: and the owner's two decisions about the Umar Techy team.
   'Licence & support': 'لائسنس اور سپورٹ',
+  // Phase X6: the Installations register (Super Admin).
+  Installations: 'انسٹالیشنز',
+  'Stores on their own server: release, health report and fees.': 'اپنے سرور پر چلنے والے اسٹورز: ریلیز، ہیلتھ رپورٹ اور فیس۔',
   'Your licence from Umar Techy, support access for the team and the health report.': 'Umar Techy کی طرف سے آپ کا لائسنس، ٹیم کے لیے سپورٹ رسائی اور ہیلتھ رپورٹ۔',
   Support: 'سپورٹ',
   Security: 'سیکیورٹی',
@@ -639,5 +642,5 @@ export const adminUr: Record<string, string> = {
   'Automations': 'خودکار پیغامات',
   'Welcome, thank-you, win-back and birthday emails that send themselves.': 'خوش آمدید، شکریہ، واپسی اور سالگرہ کی ای میلز جو خود بخود جاتی ہیں۔',
   'Store requests': 'اسٹور کی درخواستیں',
-  'Businesses who asked Umar Techy for a store.': 'وہ کاروبار جنہوں نے امر ٹیکی سے اسٹور مانگا۔',
+  'Businesses who asked Umar Techy for a store.': 'وہ کاروبار جنہوں نے Umar Techy سے اسٹور مانگا۔',
 };

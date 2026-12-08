@@ -97,3 +97,5 @@ $singleOnly = fn (): bool => Edition::isSingleStore();
 Schedule::command('support-access:expire')->everyFiveMinutes()->withoutOverlapping()->when($singleOnly);
 Schedule::command('standalone:health-report')->dailyAt('06:15')->timezone('UTC')->withoutOverlapping()->when($singleOnly);
 Schedule::command('installations:prune-reports')->dailyAt('03:45')->timezone('UTC')->withoutOverlapping()->when($platformOnly);
+// Phase X6: after the morning's reports (06:15 UTC on the servers) have come in.
+Schedule::command('installations:watch')->dailyAt('09:00')->timezone('UTC')->withoutOverlapping()->when($platformOnly);

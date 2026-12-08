@@ -629,6 +629,8 @@ Route::middleware(['auth:sanctum', 'session.track', 'staff.principal', 'required
             // Phase S1: businesses who asked for a store; the store is created from one with POST /stores (store_request_id).
             $storeRequests = \App\Domain\SuperAdmin\Http\Controllers\SuperAdminStoreRequestController::class;
             Route::get('/store-requests', [$storeRequests, 'index']);
+            // ADR-006 §3.8 (Phase X6): the Installations register — every store on its own server.
+            Route::get('/installations', [\App\Domain\SuperAdmin\Http\Controllers\SuperAdminInstallationController::class, 'index']);
             Route::put('/store-requests/{storeRequest}', [$storeRequests, 'update']);
             Route::delete('/store-requests/{storeRequest}', [$storeRequests, 'destroy'])->middleware('step_up');
             // Phase B45 follow-up (Module 07 §101, Module 03 §52): platform-managed starter templates.
@@ -834,6 +836,18 @@ Route::middleware(['auth:sanctum', 'session.track', 'staff.principal', 'required
             Route::get('/stores/{store}/licences', [$licences, 'show']);
             Route::post('/stores/{store}/licences', [$licences, 'store'])->middleware(['step_up', 'throttle:10,10,store-licence']);
             Route::get('/stores/{store}/licences/{licence}/download', [$licences, 'download'])->where('licence', '[0-9A-Za-z]{26}')->middleware('throttle:20,10,store-licence-download');
+
+            // ADR-006 §3.8 (Phase X6): the store's entry in the Installations register, what the team did there, its fees (D7).
+            $installations = \App\Domain\SuperAdmin\Http\Controllers\SuperAdminInstallationController::class;
+            Route::get('/stores/{store}/installation', [$installations, 'show']);
+            Route::post('/stores/{store}/installation', [$installations, 'store']);
+            Route::put('/stores/{store}/installation', [$installations, 'update']);
+            Route::post('/stores/{store}/installation/events', [$installations, 'record'])->middleware('throttle:60,10,installation-events');
+            Route::post('/stores/{store}/installation/retire', [$installations, 'retire'])->middleware('step_up');
+            Route::post('/stores/{store}/installation/reinstate', [$installations, 'reinstate']);
+            Route::post('/stores/{store}/installation/fees', [$installations, 'addFee'])->middleware('idempotent');
+            Route::post('/stores/{store}/installation/fees/{fee}/{outcome}', [$installations, 'settleFee'])
+                ->where(['fee' => '[0-9A-Za-z]{26}', 'outcome' => 'paid|waive'])->middleware(['step_up', 'idempotent']);
 
             // Module 19 §31 "Super Admin Domain Management" (Phase B14).
             Route::get('/stores/{store}/domains', [SuperAdminDomainController::class, 'index']);

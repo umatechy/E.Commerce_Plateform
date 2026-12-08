@@ -52,6 +52,7 @@ final class CriticalAlertNotifier
         'restore.failed',
         'restore.rehearsal_failed',
         'security.alert', // Phase B52: security monitoring (SecurityMonitor)
+        'installation.alert', // ADR-006 Phase X6: a store's own server reports critical, or went silent (InstallationRegister::watch)
     ];
 
     private const BODY = "{{alert.summary}}\n\n"
@@ -189,6 +190,9 @@ final class CriticalAlertNotifier
             // Phase B52 (Module 32 §59): already described by SecurityMonitor.
             'security.alert' => $this->alert('Security: '.(string) ($payload['summary'] ?? 'alert'), strtoupper((string) ($payload['severity'] ?? 'high')).' — '.(string) ($payload['summary'] ?? ''),
                 (string) ($payload['what'] ?? ''), (string) ($payload['reference'] ?? 'security'), (string) ($payload['action'] ?? 'Open Super Admin → Security.'), 'Security alert'),
+            // ADR-006 Phase X6: already described by InstallationRegister.
+            'installation.alert' => $this->alert((string) ($payload['summary'] ?? 'Installation alert'), (string) ($payload['summary'] ?? ''),
+                (string) ($payload['what'] ?? ''), (string) ($payload['reference'] ?? 'installation'), (string) ($payload['action'] ?? 'Open Super Admin → Installations.'), 'Installation alert'),
             'restore.rehearsal_failed' => $this->alert('Restore rehearsal failed', 'A backup could not be restored in the rehearsal. Live data was not touched.', "Rehearsal {$payload['restore_job_id']} of backup {$backup}", "rehearsal:{$payload['restore_job_id']}",
                 'The backup may not be restorable. Take a new backup and rehearse it.', 'Restore rehearsal failure'),
             default => null,

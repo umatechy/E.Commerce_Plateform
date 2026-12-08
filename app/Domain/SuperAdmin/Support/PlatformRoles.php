@@ -68,8 +68,10 @@ final class PlatformRoles
         ['stores/{store}/lifecycle/legal-hold', 'store_deletion'],
         ['stores/{store}/starter-template', 'catalog'],
         ['stores/{store}/subscription', 'billing'], // a store's package and subscription are billing (Module 30 §29)
+        ['stores/{store}/installation/fees', 'billing'], // ADR-006 Phase X6: fees of a store's own server (D7)
         ['stores', 'stores'],
         ['store-requests', 'stores'], // Phase S1: following up businesses who asked for a store
+        ['installations', 'stores'], // ADR-006 Phase X6: the Installations register
         ['packages', 'catalog'],
         ['themes', 'catalog'],
         ['starter-templates', 'catalog'],

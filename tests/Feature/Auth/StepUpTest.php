@@ -172,6 +172,8 @@ final class StepUpTest extends TestCase
             // Phase B44: creating a store for a customer, and inviting its owner.
             'POST api/v1/super-admin/stores',
             'POST api/v1/super-admin/stores/{store}/bundles',
+            'POST api/v1/super-admin/stores/{store}/installation/fees/{fee}/{outcome}', // Phase X6: a fee paid or waived
+            'POST api/v1/super-admin/stores/{store}/installation/retire', // Phase X6
             'POST api/v1/super-admin/stores/{store}/licences', // Phase X4: issuing a store's licence
             // Phase B51: a store's life — suspend, close, archive, restore, permanent deletion.
             'POST api/v1/super-admin/stores/{store}/lifecycle/archive',

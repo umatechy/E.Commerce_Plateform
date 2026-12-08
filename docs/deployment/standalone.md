@@ -181,6 +181,22 @@ Set both in the server's `shared/.env` when installing (`server.sh env`), then
   (`php artisan standalone:health-report --show` prints the report without
   sending it).
 
+## The Installations register (Phase X6)
+
+Super Admin → **Installations** lists every store on its own server. Keep it
+true, because it is how the team knows which server runs what:
+
+1. When a server is being prepared, open the store in Super Admin, then
+   **Installation → Add to the register**. Fill in the customer, domain, admin
+   address, hosting and the hosting company. Never write a password here.
+2. After `install`, `update` or `rollback`, use **Record what was done**, with
+   the release now on the server.
+3. When the owner agrees to the health report, tick **Expects a daily health
+   report**. An alert then comes if it says critical or stops.
+4. Billing staff add the **one-time fee** and any **paid change** there, then
+   record each one paid (with its reference) or waive it. Updates with fixes
+   are free, so they are not fees.
+
 ## Moving a running store
 
 Make a **move** bundle only after the store is closed on the platform (Super
