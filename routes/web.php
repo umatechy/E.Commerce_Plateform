@@ -91,10 +91,12 @@ Route::get('/admin.webmanifest', function () {
         'scope' => '/',
         'display' => 'standalone',
         'background_color' => '#f8fafc',
-        'theme_color' => '#4f46e5',
+        // UT1: the Umar Techy look (umartechy.com): deep navy bar, the infinity mark on white.
+        'theme_color' => '#081627',
         'icons' => [
-            ['src' => '/brand/app-icon.svg', 'sizes' => 'any', 'type' => 'image/svg+xml', 'purpose' => 'any'],
-            ['src' => '/brand/app-icon.svg', 'sizes' => 'any', 'type' => 'image/svg+xml', 'purpose' => 'maskable'],
+            ['src' => '/brand/ut-icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
+            ['src' => '/brand/ut-icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
+            ['src' => '/brand/ut-icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable'],
         ],
     ], 200, ['Content-Type' => 'application/manifest+json', 'Cache-Control' => 'public, max-age=3600']);
 });
@@ -239,7 +241,11 @@ Route::get('/partner/join', fn () => Inertia::render('Partner/Join'));
 Route::middleware('guest')->group(function () use ($intendedPath) {
     // Named: the auth middleware sends signed-out visitors of admin pages
     // here (without the name they got a 500, "Route [login] not defined").
-    Route::get('/login', fn (Request $request) => Inertia::render('Auth/Login', ['intended' => $intendedPath($request)]))->name('login');
+    // UT1: with sign-up closed the page asks newcomers to ask for a store instead of linking the closed sign-up.
+    Route::get('/login', fn (Request $request) => Inertia::render('Auth/Login', [
+        'intended' => $intendedPath($request),
+        'signupOpen' => app(\App\Domain\Settings\Services\ConfigService::class)->get('platform.self_signup_enabled') !== false,
+    ]))->name('login');
     // Phase B52 (Module 32 §7.5): staff "forgot password"; the reset link carries the token in its #fragment.
     Route::get('/forgot-password', fn () => Inertia::render('Auth/ForgotPassword'));
     Route::get('/reset-password', fn () => Inertia::render('Auth/ResetPassword'));

@@ -1,4 +1,3 @@
-import { useId } from 'react';
 import { usePage } from '@inertiajs/react';
 
 /**
@@ -17,31 +16,20 @@ export function useBrand(): Brand {
   return { name: props.brand?.name || FALLBACK.name, logo_url: props.brand?.logo_url ?? null };
 }
 
-/** The built-in mark: a shop bag with a rising spark, in the platform's indigo. */
+/**
+ * UT1 — the built-in mark: the Umar Techy infinity of umartechy.com
+ * (public/brand/ut-mark.webp, transparent, for light and dark backgrounds).
+ */
 export function BrandMark({ size = 36, className = '' }: { size?: number; className?: string }) {
-  // Each mark its own gradient id: a shared id breaks when the first mark is hidden (display: none).
-  const gradient = `ut-mark-${useId().replace(/:/g, '')}`;
-
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className={`flex-none ${className}`}>
-      <defs>
-        <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#6366f1" />
-          <stop offset="1" stopColor="#7c3aed" />
-        </linearGradient>
-      </defs>
-      <rect width="40" height="40" rx="11" fill={`url(#${gradient})`} />
-      <path d="M11 15.5h18l-1.6 13.2a2 2 0 0 1-2 1.8H14.6a2 2 0 0 1-2-1.8z" fill="#fff" />
-      <path d="M15.5 15.5v-2a4.5 4.5 0 0 1 9 0v2" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M15.5 22.5c0 2.8 2 4.6 4.5 4.6s4.5-1.8 4.5-4.6" fill="none" stroke="#6366f1" strokeWidth="2.2" strokeLinecap="round" />
-      <circle cx="30.5" cy="9.5" r="2.6" fill="#fde68a" />
-    </svg>
-  );
+  return <img src="/brand/ut-mark.webp" alt="" aria-hidden="true" width={size} height={size} style={{ width: size, height: size }} className={`flex-none object-contain ${className}`} />;
 }
 
 /**
  * The logo with the platform's name. `tone="light"` on dark backgrounds.
  * An uploaded logo replaces mark and name together (it usually holds both).
+ * On a dark background the platform named Umar Techy shows the full logo of
+ * umartechy.com (mark and wordmark, silver and blue, made for dark bars);
+ * elsewhere the mark and the name.
  */
 export default function BrandLogo({ size = 36, tone = 'dark', showName = true, className = '' }: { size?: number; tone?: 'dark' | 'light'; showName?: boolean; className?: string }) {
   const brand = useBrand();
@@ -50,11 +38,18 @@ export default function BrandLogo({ size = 36, tone = 'dark', showName = true, c
     return <img src={brand.logo_url} alt={brand.name} style={{ height: size }} className={`w-auto ${className}`} />;
   }
 
+  if (tone === 'light' && showName && brand.name === FALLBACK.name) {
+    // The logo file is 428 x 88; drawn a little taller than the mark alone so the wordmark reads.
+    const height = Math.round(size * 1.15);
+
+    return <img src="/brand/ut-logo.webp" alt={brand.name} width={Math.round((height * 428) / 88)} height={height} style={{ height }} className={`w-auto ${className}`} />;
+  }
+
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <BrandMark size={size} />
       {showName && (
-        <span className={`text-lg font-bold tracking-tight ${tone === 'light' ? 'text-white' : 'text-slate-900'}`}>{brand.name}</span>
+        <span className={`font-display text-lg font-bold tracking-tight ${tone === 'light' ? 'text-white' : 'text-slate-900'}`}>{brand.name}</span>
       )}
     </span>
   );

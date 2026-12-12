@@ -330,7 +330,7 @@ function AccountMenu({ auth, onLogout }: { auth: AuthProps; onLogout: () => void
 /** UI-7: the admin colour theme, kept on this device (lib/adminTheme). */
 function ThemePicker() {
   const t = useAdminT();
-  const [theme, setCurrent] = useState<ThemeId>('indigo');
+  const [theme, setCurrent] = useState<ThemeId>('umartechy');
   useEffect(() => {
     setCurrent(storedTheme());
 

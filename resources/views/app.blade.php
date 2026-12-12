@@ -57,10 +57,11 @@
     {{-- UI-19: outside a storefront (the admin and its sign-in), the admin's own installable app. --}}
     @if (! isset($page['props']['storefront']))
         <link rel="manifest" href="/admin.webmanifest">
-        <meta name="theme-color" content="#4f46e5">
+        <meta name="theme-color" content="#081627">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
-        <link rel="apple-touch-icon" href="/brand/app-icon.svg">
+        <link rel="icon" type="image/png" sizes="48x48" href="/brand/ut-favicon-48.png">
+        <link rel="apple-touch-icon" href="/brand/ut-apple-touch.png">
     @endif
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.tsx'])

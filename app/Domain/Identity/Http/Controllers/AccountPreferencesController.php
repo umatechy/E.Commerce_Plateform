@@ -18,7 +18,7 @@ use Illuminate\Http\Request;
  */
 final class AccountPreferencesController
 {
-    public const THEMES = ['indigo', 'emerald', 'slate'];
+    public const THEMES = ['umartechy', 'indigo', 'emerald', 'slate'];
     public const LANGUAGES = ['en', 'ur'];
     public const MODES = ['light', 'dark', 'system'];
     public const VIEW_LISTS = ['orders', 'products', 'customers'];

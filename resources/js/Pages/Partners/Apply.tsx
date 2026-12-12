@@ -1,7 +1,9 @@
 import { FormEvent, useState } from 'react';
 import { AdminApiError, adminErrorMessage, adminFetch } from '@/lib/adminApi';
+import BrandLogo from '@/Components/Brand';
+import '@/lib/brandFonts';
 
-const input = 'mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600';
+const input = 'mt-1 block w-full rounded-[10px] border border-ut-border bg-white px-3 py-2 transition-[border-color,box-shadow] focus:border-ut-blue focus:outline-none focus:ring-4 focus:ring-ut-blue/15 motion-reduce:transition-none';
 
 /**
  * Phase B58 (Module 28 §92, §117) — the public partner page: what an
@@ -48,12 +50,14 @@ export default function Apply() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="bg-brand-900 text-white">
-        <div className="mx-auto max-w-5xl px-4 py-14">
-          <p className="text-sm font-semibold uppercase tracking-wider text-brand-200">Umar Techy partner program</p>
-          <h1 className="mt-2 max-w-2xl text-3xl font-bold sm:text-4xl">Sell online stores to your clients, and earn every time they renew</h1>
-          <p className="mt-4 max-w-2xl text-brand-100">
+    // UT1: the Umar Techy look of umartechy.com, like the home page.
+    <div className="ut-site min-h-screen bg-ut-gray">
+      <header className="ut-hero relative text-white">
+        <div className="mx-auto max-w-5xl px-4 pb-14 pt-6">
+          <a href="/" className="inline-block rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-ut-cyan"><BrandLogo tone="light" size={34} /></a>
+          <p className="mt-10 font-display text-xs font-semibold uppercase tracking-[0.16em] text-ut-cyan">Umar Techy partner program</p>
+          <h1 className="mt-3 max-w-2xl text-3xl font-extrabold sm:text-4xl">Sell online stores to your clients, and earn every time they renew</h1>
+          <p className="mt-4 max-w-2xl text-[#b9c8dd]">
             For agencies, freelancers and consultants who set up businesses online. Bring your clients to Umar Techy: they get a partner price, you earn a commission on what they pay.
           </p>
         </div>
@@ -70,7 +74,7 @@ export default function Apply() {
               ['Get paid', 'Follow every store, commission and payout in your portal. Umar Techy pays you by bank transfer, JazzCash or Easypaisa.'],
             ].map(([title, text], i) => (
               <li key={title} className="flex gap-4">
-                <span aria-hidden="true" className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-brand-700 font-bold text-white">{i + 1}</span>
+                <span aria-hidden="true" className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-gradient-to-br from-ut-blue to-ut-cyan font-display font-bold text-white">{i + 1}</span>
                 <span>
                   <span className="block font-semibold text-slate-900">{title}</span>
                   <span className="block text-sm text-slate-600">{text}</span>
@@ -84,7 +88,7 @@ export default function Apply() {
           </div>
         </section>
 
-        <section aria-labelledby="apply" className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <section aria-labelledby="apply" className="rounded-[18px] border border-ut-border bg-white p-6 shadow-[0_18px_48px_-24px_rgba(11,31,58,0.45)]">
           <h2 id="apply" className="text-lg font-semibold text-slate-900">Apply</h2>
           {sent ? (
             <div className="mt-4" role="status">
@@ -115,7 +119,7 @@ export default function Apply() {
               </label>
               {errors.accept_terms && <span className="block text-sm text-red-600">{errors.accept_terms}</span>}
               {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-              <button type="submit" disabled={busy} className="w-full rounded-md bg-brand-700 py-2.5 font-medium text-white hover:bg-brand-800 disabled:opacity-50">
+              <button type="submit" disabled={busy} className="ut-btn ut-btn-primary w-full py-2.5 disabled:opacity-50">
                 {busy ? 'Sending…' : 'Send application'}
               </button>
               <p className="text-xs text-slate-500">Already a partner? <a href="/login" className="text-brand-700 underline">Sign in</a></p>

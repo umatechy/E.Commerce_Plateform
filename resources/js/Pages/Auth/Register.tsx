@@ -22,7 +22,7 @@ type Props = { signupOpen?: boolean; businessCategories?: { value: string; label
 function Step({ n, title }: { n: number; title: string }) {
   return (
     <h2 className="flex items-center gap-2.5 text-sm font-semibold uppercase tracking-wide text-slate-500">
-      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">{n}</span>
+      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-ut-blue to-ut-cyan font-display text-xs font-bold text-white">{n}</span>
       {title}
     </h2>
   );
@@ -50,7 +50,7 @@ export default function Register({ signupOpen = true, businessCategories = [], p
         <p className="text-sm text-slate-700">
           New stores are set up by the Umar Techy team. Contact us with what you sell and your budget, and we will create your store and send you an email to take it over.
         </p>
-        <a href="/#contact" className="mt-4 inline-flex rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800">Ask for your store</a>
+        <a href="/#contact" className="ut-btn ut-btn-primary mt-4 px-4 py-2.5 text-sm">Ask for your store</a>
       </AuthShell>
     );
   }

@@ -57,6 +57,32 @@ describe('sign in', () => {
   });
 });
 
+describe('sign in with sign-up closed (UT1)', () => {
+  it('asks a newcomer to ask for a store instead of linking the closed sign-up', () => {
+    setPage({ ...owner, user: null }, '/login');
+    render(<Login signupOpen={false} />);
+    expect(screen.queryByRole('link', { name: 'Create your store' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Ask for your store' }).getAttribute('href')).toBe('/#contact');
+  });
+});
+
+describe('home page WhatsApp (UT1)', () => {
+  it('puts the team’s WhatsApp in the bar, the contact section, the footer and a floating button', () => {
+    setPage({ ...owner, user: null }, '/');
+    render(<Welcome plans={[]} signupOpen={false} contactWhatsapp="923137031998" />);
+    for (const name of ['Chat with us on WhatsApp', 'Chat on WhatsApp', 'WhatsApp the Umar Techy team']) {
+      expect(screen.getByRole('link', { name }).getAttribute('href')).toBe('https://wa.me/923137031998');
+    }
+    expect(screen.getAllByRole('link', { name: /\+92 313 7031998/ }).length).toBe(2);
+  });
+
+  it('shows no WhatsApp link without a number', () => {
+    setPage({ ...owner, user: null }, '/');
+    render(<Welcome plans={[]} signupOpen={false} />);
+    expect(screen.queryAllByRole('link', { name: /WhatsApp/ })).toHaveLength(0);
+  });
+});
+
 describe('password strength hint', () => {
   it('grows with length and variety', () => {
     expect(passwordStrength('').score).toBe(0);

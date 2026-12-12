@@ -25,6 +25,22 @@ export default {
           900: 'rgb(var(--brand-900) / <alpha-value>)',
           950: 'rgb(var(--brand-950) / <alpha-value>)',
         },
+        // UT1: the Umar Techy look of umartechy.com, for the platform's own public and sign-in pages.
+        ut: {
+          navy: '#0B1F3A',
+          'navy-900': '#081627',
+          'navy-800': '#0d2546',
+          ink: '#0F1E33',
+          blue: '#2D8CFF',
+          'blue-600': '#1f6fe0',
+          // Blue for text on white or the gray band (5.5:1); the brand blue is for buttons, lines and icons.
+          'blue-text': '#1a64d6',
+          cyan: '#24B8FF',
+          green: '#22C55E',
+          gray: '#F4F6F9',
+          muted: '#5B6B82',
+          border: '#E4E9F0',
+        },
         'sf-primary': 'var(--sf-primary, #111827)',
         // Phase B59 (Module 17 §4 color.primary_foreground): text on primary buttons and the coloured header,
         // and the button colour when pointed at (a little darker when the store sets none).
@@ -50,6 +66,9 @@ export default {
       },
       // Phase B36 (Module 17 §8, §12): theme fonts and elevation.
       fontFamily: {
+        // UT1: Poppins headings, Inter text (self-hosted, lib/brandFonts.ts).
+        display: ['Poppins', 'Inter', 'system-ui', 'sans-serif'],
+        ut: ['Inter', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'Arial', 'sans-serif'],
         'sf-heading': 'var(--sf-font-heading, system-ui)',
         'sf-body': 'var(--sf-font-body, system-ui)',
       },

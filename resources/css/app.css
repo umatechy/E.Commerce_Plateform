@@ -244,13 +244,30 @@
 }
 
 /*
- * UI-7 — the admin's three colour themes. Each user picks one (account
- * menu); lib/theme.ts sets data-admin-theme on <html>. Values are RGB
+ * UI-7 — the admin's colour themes. Each user picks one (account menu);
+ * lib/adminTheme.ts sets data-admin-theme on <html>. Values are RGB
  * channels so Tailwind opacity modifiers work (bg-brand-600/20). Shades 500
  * and up of Emerald are one step darker than Tailwind's, so white text on
  * brand-600 stays readable (WCAG AA).
+ *
+ * UT1 — Umar Techy (the default): the electric blue of umartechy.com
+ * (#2D8CFF at 500), its text blue #1a64d6 at 600 (white on it 5.5:1), down
+ * to the site's navy at 900/950.
  */
 :root,
+:root[data-admin-theme='umartechy'] {
+  --brand-50: 238 246 255;
+  --brand-100: 217 235 255;
+  --brand-200: 188 219 255;
+  --brand-300: 142 197 255;
+  --brand-400: 89 168 255;
+  --brand-500: 45 140 255;
+  --brand-600: 26 100 214;
+  --brand-700: 21 80 176;
+  --brand-800: 19 67 141;
+  --brand-900: 13 37 70;
+  --brand-950: 8 22 39;
+}
 :root[data-admin-theme='indigo'] {
   --brand-50: 238 242 255;
   --brand-100: 224 231 255;
@@ -561,3 +578,262 @@
 .admin-root[data-mode='dark'] :is(.border-amber-200, .border-yellow-200) { border-color: rgb(245 158 11 / 0.35); }
 .admin-root[data-mode='dark'] .border-red-200 { border-color: rgb(239 68 68 / 0.35); }
 .admin-root[data-mode='dark'] .border-blue-200 { border-color: rgb(59 130 246 / 0.35); }
+
+/*
+ * UT1 — the Umar Techy look of umartechy.com on the platform's own pages
+ * (home, sign-in, partners): Inter text, Poppins headings, deep-navy bars
+ * with a cyan glow line, blue-to-cyan buttons that lift, cards with a glow
+ * that follows the pointer, and sections that rise into view.
+ *
+ * Motion rules (as on the storefront, Module 18): transform and opacity
+ * only; nothing is hidden before JavaScript runs (useBrandMotion marks an
+ * element .ut-reveal-pending only once it can show it again);
+ * prefers-reduced-motion removes movement and keeps the static look.
+ */
+@layer components {
+/* In the components layer, so a utility class on the same element (a border colour, rounded-*) still wins. */
+.ut-site {
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  color: #0f1e33;
+  -webkit-font-smoothing: antialiased;
+}
+.ut-site :is(h1, h2, h3, h4),
+.ut-display {
+  font-family: Poppins, Inter, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* The navy bar with the glow line under it. */
+.ut-nav {
+  background: linear-gradient(180deg, rgb(4 11 24 / 0.97), rgb(8 20 40 / 0.97));
+  box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.8);
+}
+.ut-nav::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(36 184 255 / 0.15) 15%, rgb(36 184 255 / 0.85) 50%, rgb(36 184 255 / 0.15) 85%, transparent);
+  pointer-events: none;
+}
+/* Menu links: a gradient underline that grows from the middle, with a soft glow. */
+.ut-navlink {
+  position: relative;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+.ut-navlink::after {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #2d8cff, #24b8ff);
+  box-shadow: 0 0 10px rgb(36 184 255 / 0.7);
+  transform: scaleX(0);
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.ut-navlink:hover,
+.ut-navlink:focus-visible {
+  color: #fff;
+  transform: translateY(-1px);
+}
+.ut-navlink:hover::after,
+.ut-navlink:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* The hero: navy with blue and cyan light from above and below. */
+.ut-hero {
+  background:
+    radial-gradient(70% 55% at 50% 100%, rgb(36 184 255 / 0.18) 0, transparent 62%),
+    radial-gradient(60% 45% at 50% 0%, rgb(45 140 255 / 0.16) 0, transparent 70%),
+    linear-gradient(180deg, #0b1f3d 0%, #081627 100%);
+}
+.ut-grad-text {
+  background: linear-gradient(100deg, #24b8ff, #8ad0ff 60%, #2d8cff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ut-why {
+  background: linear-gradient(165deg, #0c2347, #081627);
+}
+
+/* Buttons. */
+.ut-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  font-family: Poppins, Inter, system-ui, sans-serif;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  white-space: nowrap;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.ut-btn:focus-visible {
+  outline: 3px solid rgb(45 140 255 / 0.45);
+  outline-offset: 2px;
+}
+.ut-btn-primary {
+  color: #fff;
+  background: linear-gradient(135deg, #2d8cff, #24b8ff);
+  box-shadow: 0 12px 26px -12px rgb(45 140 255 / 0.7);
+}
+.ut-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px -12px rgb(45 140 255 / 0.8);
+}
+.ut-btn-primary:disabled {
+  transform: none;
+  opacity: 0.6;
+}
+.ut-btn-navy {
+  color: #fff;
+  background: #0b1f3a;
+}
+.ut-btn-navy:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -14px rgb(11 31 58 / 0.7);
+}
+.ut-btn-ghost {
+  color: #0b1f3a;
+  border-color: #e4e9f0;
+  background: #fff;
+}
+.ut-btn-ghost:hover {
+  color: #1a64d6;
+  border-color: #1a64d6;
+}
+.ut-btn-ondark {
+  color: #eaf1fb;
+  border-color: rgb(255 255 255 / 0.25);
+}
+.ut-btn-ondark:hover {
+  color: #fff;
+  border-color: #24b8ff;
+  background: rgb(36 184 255 / 0.08);
+}
+.ut-btn-white {
+  color: #0b1f3a;
+  background: #fff;
+}
+.ut-btn-white:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -14px rgb(0 0 0 / 0.45);
+}
+.ut-btn-whatsapp {
+  color: #fff;
+  background: #16a34a;
+  box-shadow: 0 12px 26px -12px rgb(22 163 74 / 0.7);
+}
+.ut-btn-whatsapp:hover {
+  transform: translateY(-2px);
+  background: #15803d;
+}
+
+/* Cards: lift on hover, with a glow that follows the pointer (--mx, --my set by useBrandMotion). */
+.ut-card {
+  position: relative;
+  isolation: isolate;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.ut-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(45 140 255 / 0.12), transparent 45%);
+}
+.ut-card:hover::before {
+  opacity: 1;
+}
+.ut-card:hover {
+  transform: translateY(-3px);
+  border-color: #1a64d6;
+  box-shadow: 0 6px 20px -12px rgb(11 31 58 / 0.35);
+}
+.ut-card-dark::before {
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(36 184 255 / 0.16), transparent 45%);
+}
+.ut-card-dark:hover {
+  border-color: rgb(36 184 255 / 0.55);
+  box-shadow: 0 18px 40px -22px rgb(36 184 255 / 0.55);
+}
+/* An icon tile that tilts a little when its card is pointed at. */
+.ut-icon {
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.ut-card:hover .ut-icon {
+  transform: translateY(-2px) rotate(-6deg) scale(1.06);
+}
+
+/* The live dot of the hero badge. */
+.ut-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  animation: ut-pulse 2.2s infinite;
+}
+@keyframes ut-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(34 197 94 / 0.55); }
+  70% { box-shadow: 0 0 0 10px rgb(34 197 94 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(34 197 94 / 0); }
+}
+/* The hero picture floats gently. */
+.ut-float {
+  animation: ut-float 7s ease-in-out infinite;
+}
+@keyframes ut-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* Sections rise into view. */
+.ut-reveal-pending {
+  opacity: 0;
+  transform: translateY(26px);
+}
+.ut-reveal-in {
+  transition: opacity 0.6s ease, transform 0.75s cubic-bezier(0.2, 0.75, 0.2, 1);
+  transition-delay: var(--ut-delay, 0ms);
+}
+
+/* The floating WhatsApp button. */
+.ut-wa-float {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 14px 30px -10px rgb(22 163 74 / 0.7);
+}
+.ut-wa-float:hover {
+  transform: translateY(-3px) scale(1.05);
+}
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ut-site *,
+  .ut-site *::before,
+  .ut-site *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .ut-reveal-pending {
+    opacity: 1;
+    transform: none;
+  }
+  .ut-site .ut-card:hover,
+  .ut-site .ut-btn:hover,
+  .ut-site .ut-navlink:hover,
+  .ut-site .ut-wa-float:hover {
+    transform: none;
+  }
+}

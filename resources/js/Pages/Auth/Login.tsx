@@ -32,7 +32,7 @@ const ENDED: Record<string, string> = {
   revoked: 'This sign-in was ended.',
 };
 
-export default function Login({ intended }: { intended?: string | null }) {
+export default function Login({ intended, signupOpen = true }: { intended?: string | null; signupOpen?: boolean }) {
   // ADR-006: a store's own installation has no sign-up.
   const singleStore = useAuth()?.edition === 'single';
   const ended = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('ended');
@@ -136,7 +136,7 @@ export default function Login({ intended }: { intended?: string | null }) {
     <AuthShell
       title="Welcome back"
       subtitle="Sign in to manage your store."
-      footer={singleStore ? undefined : <>New here? <a href="/register" className={authLink}>Create your store</a></>}
+      footer={singleStore ? undefined : signupOpen ? <>New here? <a href="/register" className={authLink}>Create your store</a></> : <>New here? <a href="/#contact" className={authLink}>Ask for your store</a></>}
     >
       <form onSubmit={submitPassword} className="space-y-5" noValidate>
         {ended && <FormAlert tone="info">{ENDED[ended] ?? ENDED.revoked}</FormAlert>}

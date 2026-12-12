@@ -1,14 +1,16 @@
 /**
- * UI-7 — the admin's three colour themes. A per-browser preference: kept in
+ * UI-7 — the admin's colour themes. A per-browser preference: kept in
  * localStorage (wrapped, since storage can be blocked) and applied as
  * data-admin-theme on <html>, which switches the --brand-* colours in
- * app.css. Indigo is the default and what a blocked storage falls back to.
+ * app.css. UT1: Umar Techy (the blue of umartechy.com) is the default and
+ * what a blocked storage falls back to; a colour someone chose stays.
  */
 import { savePreference } from './preferences';
 
-export type ThemeId = 'indigo' | 'emerald' | 'slate';
+export type ThemeId = 'umartechy' | 'indigo' | 'emerald' | 'slate';
 
 export const THEMES: { id: ThemeId; label: string; swatch: string }[] = [
+  { id: 'umartechy', label: 'Umar Techy', swatch: '#1a64d6' },
   { id: 'indigo', label: 'Indigo', swatch: '#4f46e5' },
   { id: 'emerald', label: 'Emerald', swatch: '#047857' },
   { id: 'slate', label: 'Slate', swatch: '#1e293b' },
@@ -25,9 +27,9 @@ export function storedTheme(): ThemeId {
   try {
     const value = window.localStorage.getItem(KEY);
 
-    return isTheme(value) ? value : 'indigo';
+    return isTheme(value) ? value : 'umartechy';
   } catch {
-    return 'indigo';
+    return 'umartechy';
   }
 }
 

@@ -174,6 +174,7 @@ export const adminUr: Record<string, string> = {
   'Sign in': 'سائن اِن',
   'Log out': 'لاگ آؤٹ',
   'Theme colour': 'تھیم کا رنگ',
+  'Umar Techy': 'عمر ٹیکی',
   Indigo: 'انڈیگو',
   Emerald: 'زمردی',
   Slate: 'سلیٹی',
