@@ -8,6 +8,7 @@ use App\Domain\Tenancy\Bundles\StoreBundleException;
 use App\Domain\Tenancy\Bundles\StoreBundleExporter;
 use App\Domain\Tenancy\Bundles\StoreBundleReadiness;
 use App\Domain\Tenancy\Models\Store;
+use App\Domain\Tenancy\Services\StoreLifecycleService;
 use App\Domain\Tenancy\Support\Edition;
 use App\Domain\Tenancy\Support\StoreBundleMap;
 use Illuminate\Console\Command;
@@ -27,7 +28,7 @@ final class ExportStoreBundleCommand extends Command
 
     protected $description = 'Export a store as an encrypted bundle for its own installation (Standalone Edition)';
 
-    public function handle(StoreBundleExporter $exporter, StoreBundleReadiness $readiness): int
+    public function handle(StoreBundleExporter $exporter, StoreBundleReadiness $readiness, StoreLifecycleService $lifecycle): int
     {
         if (! Edition::isPlatform()) {
             $this->error('Stores are exported from the platform, not from a store’s own installation.');
@@ -82,6 +83,10 @@ final class ExportStoreBundleCommand extends Command
         $this->line("Store {$store->id} ({$store->name}), mode {$mode}: {$rows} rows, ".count($result['manifest']['files']).' files.');
         foreach ($result['manifest']['missing_files'] as $missing) {
             $this->warn("Missing on the platform, not in the bundle: {$missing}");
+        }
+        // ADR-006 D-open-1: the store now lives on its own server; its copy here is kept MOVED_RETENTION_DAYS.
+        if ($mode === StoreBundleMap::MODE_MOVE && $lifecycle->keepAfterMove($store, null)) {
+            $this->line("The platform keeps this store's copy until ".$store->refresh()->retention_ends_at?->toDateString().' ('.StoreLifecycleService::MOVED_RETENTION_DAYS.' days), then archives it.');
         }
         $this->newLine();
         $this->warn('Bundle key — shown this once, stored nowhere. Keep it apart from the file:');

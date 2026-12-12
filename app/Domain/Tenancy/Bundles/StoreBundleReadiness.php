@@ -40,12 +40,19 @@ final class StoreBundleReadiness
             $byKey[$check['key']] = $check;
         }
 
+        // A store closed here for a move has had its subscription cancelled by the closing (Module 03 §35):
+        // that is expected, and on its own server the licence decides what it may use (ADR-006 D11).
+        $closedHere = ! $store->isOperational();
         $checks = [];
         foreach ([...self::REQUIRED, ...self::ADVISED] as $key) {
             if (! isset($byKey[$key])) {
                 continue;
             }
-            $checks[] = ['key' => $key, 'required' => in_array($key, self::REQUIRED, true), 'done' => (bool) $byKey[$key]['done'], 'message' => $byKey[$key]['message']];
+            $required = in_array($key, self::REQUIRED, true) && ! ($key === 'subscription' && $closedHere);
+            $message = $key === 'subscription' && $closedHere
+                ? 'Subscription: ended when the store was closed here. On its own server the licence decides its package.'
+                : $byKey[$key]['message'];
+            $checks[] = ['key' => $key, 'required' => $required, 'done' => (bool) $byKey[$key]['done'], 'message' => $message];
         }
 
         // The store runs on the customer's own domain (ADR-006 §3.2): it must be known before the bundle is made.

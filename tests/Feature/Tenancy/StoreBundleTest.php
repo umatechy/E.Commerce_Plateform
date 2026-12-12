@@ -315,6 +315,72 @@ final class StoreBundleTest extends TestCase
         $this->actingAs($admin)->get("{$base}/{$export->public_id}/download")->assertStatus(410);
     }
 
+    public function test_a_moved_store_is_kept_on_the_platform_thirty_days_then_archived(): void
+    {
+        $store = $this->runningStore();
+        $admin = User::factory()->create(['platform_role' => 'super_admin']);
+        \Illuminate\Support\Facades\File::ensureDirectoryExists(\App\Domain\Tenancy\Models\StoreBundleExport::directory());
+        $theme = \App\Domain\Theme\Models\StoreTheme::query()->withoutTenantScope()->where('store_id', $store->id)->firstOrFail();
+        $config = $theme->published_config;
+        $config['branding']['logo_url'] = '/storage/logo.png';
+        $theme->forceFill(['published_config' => $config])->save();
+        DB::table('content_pages')->insert(['store_id' => $store->id, 'slug' => 'returns', 'title' => 'Returns', 'body' => 'Returns within 7 days.', 'status' => 'published', 'created_at' => now(), 'updated_at' => now()]);
+        \Illuminate\Support\Facades\Cache::flush();
+        $lifecycle = app(\App\Domain\Tenancy\Services\StoreLifecycleService::class);
+        $lifecycle->close($store, 'moving_platform', null, $admin, true);
+        $this->assertTrue($store->refresh()->retention_ends_at->greaterThan(now()->addDays(89)));
+        $base = "/api/v1/super-admin/stores/{$store->id}/bundles";
+
+        // A "new" bundle changes nothing: the store does not leave the platform with it.
+        $this->actingAs($admin)->getJson($base)->assertOk()->assertJsonPath('data.moved_keep_days', 30);
+        $this->actingAs($admin)->postJson($base, ['mode' => 'new'])->assertCreated()->assertJsonPath('data.kept_until', null);
+        $this->assertTrue($store->refresh()->retention_ends_at->greaterThan(now()->addDays(89)));
+
+        // The move: its copy here is kept 30 days, with no reminder to the owner (their shop runs on its own server).
+        $made = $this->actingAs($admin)->postJson($base, ['mode' => 'move'])->assertCreated()->json('data');
+        $store->refresh();
+        $this->assertSame($store->retention_ends_at->toIso8601String(), $made['kept_until']);
+        $this->assertEqualsWithDelta(now()->addDays(30)->getTimestamp(), $store->retention_ends_at->getTimestamp(), 5);
+        $this->assertNotNull($store->retention_reminded_at);
+        $this->assertDatabaseHas('store_lifecycle_events', ['store_id' => $store->id, 'action' => 'moved', 'actor_user_id' => $admin->id]);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'store.moved', 'store_id' => $store->id]);
+
+        // A second move bundle never lengthens it.
+        $this->travel(5)->days();
+        $this->actingAs($admin)->postJson($base, ['mode' => 'move'])->assertCreated()->assertJsonPath('data.kept_until', null);
+        $this->assertSame(1, DB::table('store_lifecycle_events')->where('store_id', $store->id)->where('action', 'moved')->count());
+
+        // Still in its period: the owner may reopen here if the move does not go ahead.
+        $this->artisan('stores:lifecycle')->assertSuccessful();
+        $this->assertSame(\App\Domain\Tenancy\Models\StoreStatus::Cancelled, $store->refresh()->status);
+
+        $this->travel(26)->days();
+        $this->artisan('stores:lifecycle')->assertSuccessful();
+        $this->assertSame(\App\Domain\Tenancy\Models\StoreStatus::Archived, $store->refresh()->status);
+    }
+
+    public function test_a_store_on_legal_hold_keeps_its_full_period_when_moved(): void
+    {
+        $store = $this->runningStore();
+        $admin = User::factory()->create(['platform_role' => 'super_admin']);
+        $lifecycle = app(\App\Domain\Tenancy\Services\StoreLifecycleService::class);
+        $lifecycle->close($store, 'moving_platform', null, $admin, true);
+        $lifecycle->setLegalHold($store, true, 'Court order', $admin);
+        $until = $store->refresh()->retention_ends_at->toIso8601String();
+
+        $this->artisan('stores:export', ['store' => (string) $store->id, '--mode' => 'move', '--out' => $this->out, '--force' => true])
+            ->doesntExpectOutputToContain('keeps this store')
+            ->assertSuccessful();
+        $this->assertSame($until, $store->refresh()->retention_ends_at->toIso8601String());
+        $this->assertFalse($lifecycle->keepAfterMove($store, null));
+
+        $lifecycle->setLegalHold($store, false, 'Order lifted', $admin);
+        $this->artisan('stores:export', ['store' => (string) $store->id, '--mode' => 'move', '--out' => $this->out, '--force' => true])
+            ->expectsOutputToContain('keeps this store')
+            ->assertSuccessful();
+        $this->assertEqualsWithDelta(now()->addDays(30)->getTimestamp(), $store->refresh()->retention_ends_at->getTimestamp(), 5);
+    }
+
     public function test_bundle_files_are_removed_after_their_keeping_time(): void
     {
         $store = $this->runningStore();

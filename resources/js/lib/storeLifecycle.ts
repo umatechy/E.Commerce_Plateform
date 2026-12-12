@@ -54,6 +54,7 @@ export const ACTION_LABEL: Record<string, string> = {
   reactivate: 'Suspension lifted',
   archive: 'Archived',
   restore: 'Brought back from the archive',
+  moved: 'Moved to its own server',
   legal_hold_set: 'Legal hold set',
   legal_hold_lifted: 'Legal hold lifted',
   deletion_requested: 'Deletion requested',

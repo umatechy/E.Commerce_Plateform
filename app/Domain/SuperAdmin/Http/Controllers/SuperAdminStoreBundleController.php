@@ -11,6 +11,7 @@ use App\Domain\Tenancy\Bundles\StoreBundleExporter;
 use App\Domain\Tenancy\Bundles\StoreBundleReadiness;
 use App\Domain\Tenancy\Models\Store;
 use App\Domain\Tenancy\Models\StoreBundleExport;
+use App\Domain\Tenancy\Services\StoreLifecycleService;
 use App\Domain\Tenancy\Support\StoreBundleMap;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,6 +31,7 @@ final class SuperAdminStoreBundleController
         private readonly StoreBundleReadiness $readiness,
         private readonly StoreBundleExporter $exporter,
         private readonly AuditLogger $audit,
+        private readonly StoreLifecycleService $lifecycle,
     ) {}
 
     public function show(Store $store): JsonResponse
@@ -41,6 +43,7 @@ final class SuperAdminStoreBundleController
             // A running store moves only after it is closed here (Module 20 §51).
             'can_move' => ! $store->isOperational(),
             'keep_days' => StoreBundleExport::KEEP_DAYS,
+            'moved_keep_days' => StoreLifecycleService::MOVED_RETENTION_DAYS,
             'exports' => $exports->map(fn (StoreBundleExport $e) => $this->present($e))->values(),
         ]]);
     }
@@ -69,12 +72,15 @@ final class SuperAdminStoreBundleController
             'expires_at' => now()->addDays(StoreBundleExport::KEEP_DAYS),
         ]);
         $this->audit->record('super_admin.store.bundle_exported', ['mode' => $mode, 'export' => $export->public_id, 'rows' => $export->row_count, 'files' => $export->file_count], $store, $store->id);
+        // ADR-006 D-open-1: the store now lives on its own server; its copy here is kept MOVED_RETENTION_DAYS.
+        $shortened = $mode === StoreBundleMap::MODE_MOVE && $this->lifecycle->keepAfterMove($store, $request->user());
 
         return response()->json(['data' => [
             'export' => $this->present($export->load('creator:id,name')),
             // Shown this once. It is not stored: without it the file cannot be opened.
             'key' => $result['key'],
             'missing_files' => $result['manifest']['missing_files'],
+            'kept_until' => $shortened ? $store->refresh()->retention_ends_at?->toIso8601String() : null,
         ]], 201);
     }
 

@@ -214,6 +214,10 @@ Admin → the store → Store life), so nothing is ordered there while it moves.
 The import opens it again on its own server, with its customers, orders and
 history.
 
+The platform then keeps the store's closed copy **30 days** (owner's decision,
+2026-12-08), then archives it. If the move does not go ahead, reopen the store
+on the platform within those 30 days.
+
 ## Tested
 
 CI job `standalone-install` (MySQL 8.0 and MariaDB 11.8) runs

@@ -164,11 +164,22 @@ carries no customers or orders and its counters are zero; a wrong key or a
 changed byte is refused; a bundle for another store is refused; the Super Admin
 API (roles, step-up, key once, download, remove); pruning; the commands.
 
-### Open
+### A moved store's copy on the platform (D-open-1, owner 2026-12-08)
 
-- How long the platform keeps a moved store's data after the move (30 days
-  proposed, owner to confirm). Until then the closed store follows the normal
-  closure timeline.
+Making a **move** bundle (Super Admin or `stores:export --mode=move`) calls
+`StoreLifecycleService::keepAfterMove`: the closed store's retention period
+becomes 30 days from now (`MOVED_RETENTION_DAYS`), then `stores:lifecycle`
+archives it as for any closed store. It only shortens, never lengthens; a store
+on legal hold, or not closed, keeps its period. No retention reminder is sent
+to the owner, whose shop is open on its own server. The store's history shows
+"Moved to its own server" and the audit log `store.moved`. Until the 30 days
+end, the store can still be reopened on the platform if the move does not go
+ahead. Archiving removes nothing; deletion still needs its own approval.
+
+Bug found and fixed with it: closing a store cancels its subscription, so the
+readiness check "subscription" blocked every move bundle from Super Admin. For
+a store closed here that check is now advised, not required (on its own
+server the licence decides its package).
 
 ## X3 — release ZIP, installer, install test
 

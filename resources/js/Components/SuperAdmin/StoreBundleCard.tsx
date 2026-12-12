@@ -27,8 +27,8 @@ export type BundleExport = {
   id: string; mode: 'new' | 'move'; file_name: string; size_bytes: number; sha256: string; rows: number; files: number; release: string | null;
   created_by: string | null; created_at: string; download_count: number; last_downloaded_at: string | null; expires_at: string; available: boolean;
 };
-type Bundles = { readiness: { ready: boolean; checks: Check[] }; can_move: boolean; keep_days: number; exports: BundleExport[] };
-type Made = { export: BundleExport; key: string; missing_files: string[] };
+type Bundles = { readiness: { ready: boolean; checks: Check[] }; can_move: boolean; keep_days: number; moved_keep_days: number; exports: BundleExport[] };
+type Made = { export: BundleExport; key: string; missing_files: string[]; kept_until: string | null };
 
 const MODES = {
   new: { title: 'New store', text: 'Catalogue, pictures, look, settings, payment and delivery setup, and the team. No customers or orders: the store starts fresh on its own server.' },
@@ -106,6 +106,7 @@ export default function StoreBundleCard({ storeId }: { storeId: string }) {
                           <span className="block text-sm font-semibold text-slate-900">{MODES[key].title}</span>
                           <span className="block text-sm text-slate-600">{MODES[key].text}</span>
                           {disabled && <span className="mt-1 block text-xs font-medium text-amber-700">The store is still open here. Close it under Store life first.</span>}
+                          {key === 'move' && !disabled && <span className="mt-1 block text-xs text-slate-500">Its copy here is then kept {data.moved_keep_days} days, then archived.</span>}
                         </span>
                       </label>
                     );
@@ -174,6 +175,9 @@ function KeyDialog({ made, onDownload, downloading, onClose }: { made: Made; onD
         <p className="text-sm text-slate-700">
           <strong>{MODES[made.export.mode].title}</strong>: {made.export.rows.toLocaleString()} rows and {made.export.files} files, {formatBytes(made.export.size_bytes)}.
         </p>
+        {made.kept_until && (
+          <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700">The store’s copy on the platform is kept until {formatDate(made.kept_until, 'UTC')}, then archived. It can still be reopened here until then if the move does not go ahead.</p>
+        )}
         {made.missing_files.length > 0 && (
           <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{made.missing_files.length} file(s) were missing on the platform and are not in the bundle.</p>
         )}

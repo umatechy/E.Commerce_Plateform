@@ -53,6 +53,9 @@ final class StoreLifecycleService
         'finish_deletion' => ['deleting'],
     ];
 
+    /** ADR-006 D-open-1 (owner, 2026-12-08): days the platform keeps a store's copy after it moved to its own server. */
+    public const MOVED_RETENTION_DAYS = 30;
+
     /** Why Umar Techy suspends a store (Module 03 §33). */
     public const SUSPENSION_REASONS = ['abuse', 'security_incident', 'policy', 'customer_request', 'infrastructure', 'other'];
 
@@ -173,6 +176,37 @@ final class StoreLifecycleService
                 throw new StoreLifecycleException('retention_not_over', 'The store is still in its retention period (until '.$locked->retention_ends_at?->toDateString().').');
             }
             $locked->forceFill(['archived_at' => now()]);
+        });
+    }
+
+    /**
+     * ADR-006 D-open-1, answered by the owner on 2026-12-08: once a running
+     * store is moved to its own server (a "move" bundle is made), the
+     * platform keeps its closed copy MOVED_RETENTION_DAYS, then archives it
+     * as usual. The store and all its data now live on its own server, so
+     * this copy is a duplicate; the owner chose this exception to the 90-day
+     * baseline of decision 5 for it. Only shortens, never lengthens; a store
+     * on legal hold, or not closed, keeps its period. No reminder is sent:
+     * the owner's shop is open on its own server.
+     *
+     * @return bool whether the period changed
+     */
+    public function keepAfterMove(Store $store, ?User $actor): bool
+    {
+        return DB::transaction(function () use ($store, $actor) {
+            $locked = Store::query()->withTrashed()->lockForUpdate()->findOrFail($store->id);
+            $until = now()->addDays(self::MOVED_RETENTION_DAYS);
+            if ($locked->status !== StoreStatus::Cancelled || $locked->legal_hold
+                || ($locked->retention_ends_at !== null && $locked->retention_ends_at->lessThanOrEqualTo($until))) {
+                return false;
+            }
+            $from = $locked->retention_ends_at;
+            $locked->forceFill(['retention_ends_at' => $until, 'retention_reminded_at' => now()])->save();
+            $note = 'Moved to its own server: the platform copy is kept until '.$until->toDateString();
+            $this->event($locked, 'moved', $locked->status, $locked->status, $actor === null ? 'system' : 'platform', $actor, null, $note);
+            $this->audit->record('store.moved', ['retention_ends_at' => $until->toIso8601String(), 'was' => $from?->toIso8601String()], $locked, $locked->id, $actor);
+
+            return true;
         });
     }
 

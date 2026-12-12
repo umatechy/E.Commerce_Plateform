@@ -41,8 +41,13 @@ store, and the tenant rules of ADR-001 still apply inside it.
 | D11 | 2026-12-06 | The software stays **light, easy to use and fast**; shoppers reach the store quickly. |
 | D12 | 2026-12-06 | A feature one customer asks for is built in the main codebase and delivered as an **add-on in the licence**, by an update. No new ZIP; the store's data stays. |
 
-Still open (asked of the owner, not assumed): how long the platform keeps a
-moved store's copy before removing it (30 days proposed, D-open-1).
+D-open-1, answered by the owner on 2026-12-08: after a running store is moved
+to its own server, the platform keeps its closed copy **30 days**, then
+archives it. This is an exception, for a moved store only, to the 90-day
+baseline of owner decision 5 (docs/source/decisions): the store and all its
+data now run on its own server, so the platform copy is a duplicate. A store
+on legal hold keeps its full period. Archiving removes nothing; deletion
+still needs its own approval (Module 03 §37).
 
 ## 3. Decision
 
