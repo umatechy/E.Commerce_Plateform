@@ -9,7 +9,15 @@ version is kept in `/root/20-umartechy-shop.conf.phase1`), A7 certificate
 2026-10-27 with v1.1.0-rc.4: mail from info@umartechy.com through
 smtp.hostinger.com:587 — Hetzner blocks outgoing 25 and 465 — and backups on
 the S3 bucket umartechy-store-backups, `BACKUP_DISK=backups_s3`; first S3 backup
-verified deep and rehearsed). Every further server step still needs the owner's
+verified deep and rehearsed). On 2026-12-12 the owner had Hetzner Object
+Storage removed (not needed, about $8 a month): the 31 old S3 backups were
+marked deleted (audited, reason `object_storage_removed`), the bucket deleted,
+and the shop is back on `BACKUP_DISK=local` (first local backup verified); the
+backups now live only on this server. The same day the shop's web container
+moved from School ERP's network to `ut_edge` (section 1). When recreating the
+shop's containers by hand, always pass `IMAGE_TAG=$(cat .deployed-tag)` and the
+shared-proxy file, as deploy.sh does; without them Compose builds and runs a
+`:current` image instead of the deployed one. Every further server step still needs the owner's
 explicit approval. The images and the Compose project are smoke-tested in CI
 (`docker` job in `.github/workflows/ci.yml`) on every push.
 
@@ -36,17 +44,27 @@ is a **container** (`utschoolerp-nginx-1`, ports 80/443, network
 
 Because that Nginx is a container, it cannot reach `127.0.0.1:<port>` on the
 host, and UFW blocks its network from the host's other ports. So the shop's
-web container (only it) also joins `utschoolerp_internal`, under the unique
-name `umartechy-shop-web` — nothing of School ERP is changed or restarted.
+web container (only it) also joins a small network shared with that Nginx and
+nothing else, `ut_edge` (172.30.241.0/24), under the unique name
+`umartechy-shop-web`.
+
+Since 2026-12-12 (owner's approval) it is `ut_edge`, no longer
+`utschoolerp_internal`: on School ERP's own network the shop's web container
+could reach School ERP's PostgreSQL, API and web. `ut_edge` was made once with
+`docker network create --subnet 172.30.241.0/24 ut_edge`, School ERP's Nginx was
+joined to it with `docker network connect` (no restart), and School ERP's
+`docker-compose.yml` lists it for its Nginx (`edge`, external, name `ut_edge`),
+so a redeploy of School ERP keeps it. Checked: the shop's web container sees no
+School ERP container; School ERP's Nginx still reaches the shop.
 It is called `shop-web`, never `web`, so it cannot take over the `web` name
 School ERP's Nginx proxies to (checked in CI).
 
 ```
 Internet ──80/443──► utschoolerp-nginx-1 (School ERP's; one NEW file 20-umartechy-shop.conf)
-                        │ proxy_pass http://umartechy-shop-web:8080  (network utschoolerp_internal)
+                        │ proxy_pass http://umartechy-shop-web:8080  (network ut_edge)
                         ▼
           ┌──────── Compose project "umartechy-ecom" ───────────────────────┐
-          │ shop-web (nginx:1.27) ── also on utschoolerp_internal, nothing else │
+          │ shop-web (nginx:1.27) ── also on ut_edge (with ERP's Nginx only)    │
           │ network "app" (bridge, fixed subnet ECOM_APP_SUBNET)            │
           │   shop-web  ──fastcgi──►  app (php-fpm 8.3)                      │
           │                           worker (queue:work)                    │
@@ -87,8 +105,8 @@ School ERP: its containers, volumes, PostgreSQL and existing files — untouched
 
 ## 3. Application settings that matter in production
 
-- **Proxies:** `TRUSTED_PROXIES` = the `app` subnet and `utschoolerp_internal`
-  (172.18.0.0/16, where School ERP's Nginx container is). The app then reads only
+- **Proxies:** `TRUSTED_PROXIES` = the `app` subnet and `ut_edge`
+  (172.30.241.0/24, where School ERP's Nginx container meets the shop). The app then reads only
   `X-Forwarded-For` and `X-Forwarded-Proto` from it (`App\Support\TrustedProxies`);
   `X-Forwarded-Host` is never trusted because the Host header selects the store.
   The site file *sets* both headers itself, so a visitor cannot supply them.

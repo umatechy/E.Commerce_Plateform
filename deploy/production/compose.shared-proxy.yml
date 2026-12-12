@@ -11,7 +11,7 @@
 #   - The other Nginx reaches it as http://umartechy-shop-web:8080.
 #
 # Used by deploy.sh and rollback.sh when SHARED_PROXY_NETWORK is set in .env
-# (on the Umar Techy server: utschoolerp_internal, read by preflight.sh).
+# (on the Umar Techy server: ut_edge, shared with School ERP's Nginx only).
 # TRUSTED_PROXIES must then also list that network's subnet.
 
 services:
