@@ -19,6 +19,12 @@ shop's containers by hand, always pass `IMAGE_TAG=$(cat .deployed-tag)` and the
 shared-proxy file, as deploy.sh does; without them Compose builds and runs a
 `:current` image instead of the deployed one.
 
+Later on 2026-12-12 (owner's approval): v1.1.0-rc.6 (930ceca, UT1, the Umar Techy
+look of umartechy.com) deployed with deploy.sh. There were no migrations, and only
+the shop's containers were recreated (ERP untouched). Production settings changed
+the same day: `platform.self_signup_enabled` = false (S1 live: businesses ask the
+team for a store) and `platform.contact_whatsapp` set (the WhatsApp buttons).
+
 Also on 2026-12-12 (owner's approval): v1.1.0-rc.5 (2cc7d91) deployed with
 deploy.sh (74 migrations; the 127 outbox events stuck since rc.4 were delivered
 once, so the operators received old alerts from October to 2 December); server
