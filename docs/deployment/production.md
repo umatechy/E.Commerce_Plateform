@@ -17,7 +17,21 @@ backups now live only on this server. The same day the shop's web container
 moved from School ERP's network to `ut_edge` (section 1). When recreating the
 shop's containers by hand, always pass `IMAGE_TAG=$(cat .deployed-tag)` and the
 shared-proxy file, as deploy.sh does; without them Compose builds and runs a
-`:current` image instead of the deployed one. Every further server step still needs the owner's
+`:current` image instead of the deployed one.
+
+Also on 2026-12-12 (owner's approval): v1.1.0-rc.5 (2cc7d91) deployed with
+deploy.sh (74 migrations; the 127 outbox events stuck since rc.4 were delivered
+once, so the operators received old alerts from October to 2 December); server
+packages upgraded (Docker 29.10) and rebooted onto kernel 7.0.0-48; an unused,
+unnamed root SSH key removed (copy in /root/.ssh/); X11 forwarding off. **Off-server
+backups to Google Drive:** rclone remote `gdrive` (scope drive.file, the owner's
+Google account) under the encrypted remote `utbackup` (folder
+UmarTechy-Server-Backups). School ERP: `deploy/backup/offsite.env` =
+`utbackup:utschoolerp` (nightly db + files 30 days, database every 30 minutes
+3 days). Store: `/usr/local/sbin/umartechy-store-offsite.sh`, daily 04:45 UTC
+(`/etc/cron.d/umartechy-store-offsite`), `utbackup:umartechy-store`, 30 days.
+Restoring needs the rclone crypt passwords and the store's `BACKUP_ENCRYPTION_KEY`
+and `APP_KEY`, which the owner keeps outside the server. Every further server step still needs the owner's
 explicit approval. The images and the Compose project are smoke-tested in CI
 (`docker` job in `.github/workflows/ci.yml`) on every push.
 
